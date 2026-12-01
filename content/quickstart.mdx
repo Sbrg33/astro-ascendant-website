@@ -148,7 +148,7 @@ first two.
       Longitude: degrees(placements.lagna.longitude),
       Star: placements.lagna.star.name,
       Pada: placements.lagna.star.pada,
-      Retrograde: "—",
+      Retrograde: "-",
     },
     ...placements.planets.map((planet) => ({
       Point: planet.name,
@@ -229,7 +229,7 @@ const program = Effect.gen(function* () {
       Longitude: degrees(placements.lagna.longitude),
       Star: placements.lagna.star.name,
       Pada: placements.lagna.star.pada,
-      Retrograde: "—",
+      Retrograde: "-",
     },
     ...placements.planets.map((planet) => ({
       Point: planet.name,
@@ -287,20 +287,20 @@ npx tsx quickstart.ts
 The output looks like this:
 
 ```text
-Placements (KrishnamurtiVP291, Placidus)
+Placements (Lahiri, WholeSign)
 ┌───┬─────────┬───────────┬───────────────┬──────┬────────────┐
 │   │ Point   │ Longitude │ Star          │ Pada │ Retrograde │
 ├───┼─────────┼───────────┼───────────────┼──────┼────────────┤
-│ 0 │ Lagna   │ 69.68     │ Ardra         │ 1    │ —          │
-│ 1 │ Sun     │ 256.59    │ Purva Ashadha │ 1    │ false      │
-│ 2 │ Moon    │ 199.55    │ Swati         │ 4    │ false      │
-│ 3 │ Mars    │ 304.19    │ Dhanishta     │ 4    │ false      │
-│ 4 │ Mercury │ 248.11    │ Mula          │ 3    │ false      │
-│ 5 │ Jupiter │ 1.48      │ Ashwini       │ 1    │ false      │
-│ 6 │ Venus   │ 217.79    │ Anuradha      │ 2    │ false      │
-│ 7 │ Saturn  │ 16.62     │ Bharani       │ 1    │ true       │
-│ 8 │ Rahu    │ 101.26    │ Pushya        │ 3    │ false      │
-│ 9 │ Ketu    │ 281.26    │ Shravana      │ 1    │ false      │
+│ 0 │ Lagna   │ 69.61     │ Ardra         │ 1    │ -          │
+│ 1 │ Sun     │ 256.52    │ Purva Ashadha │ 1    │ false      │
+│ 2 │ Moon    │ 199.47    │ Swati         │ 4    │ false      │
+│ 3 │ Mars    │ 304.11    │ Dhanishta     │ 4    │ false      │
+│ 4 │ Mercury │ 248.04    │ Mula          │ 3    │ false      │
+│ 5 │ Jupiter │ 1.4       │ Ashwini       │ 1    │ false      │
+│ 6 │ Venus   │ 217.71    │ Anuradha      │ 2    │ false      │
+│ 7 │ Saturn  │ 16.54     │ Bharani       │ 1    │ true       │
+│ 8 │ Rahu    │ 101.19    │ Pushya        │ 3    │ false      │
+│ 9 │ Ketu    │ 281.19    │ Shravana      │ 1    │ false      │
 └───┴─────────┴───────────┴───────────────┴──────┴────────────┘
 Charts
 ┌───┬───────┬─────────────┐
@@ -313,12 +313,12 @@ Running dasha
 ┌───┬───────────┬────────────┬──────────────────────────┬──────────────────────────┐
 │   │ Mahadasha │ Antardasha │ Start                    │ End                      │
 ├───┼───────────┼────────────┼──────────────────────────┼──────────────────────────┤
-│ 0 │ Saturn    │ Sun        │ 2026-08-02T12:48:00.000Z │ 2027-07-15T12:48:00.000Z │
+│ 0 │ Saturn    │ Sun        │ 2026-09-08T19:45:00.000Z │ 2027-08-21T19:45:00.000Z │
 └───┴───────────┴────────────┴──────────────────────────┴──────────────────────────┘
 ```
 
 Positions depend only on the birth moment, so yours will match. The **Running
-dasha** table depends on the date; this output is from 1 November 2026.
+dasha** table depends on the date; this output is from 1 December 2026.
 `Console.table` adds the unnamed row-number column.
 
 ## Results
@@ -334,10 +334,10 @@ See [Core concepts](/docs/concepts) for each term.
 
 ## Settings
 
-`Runtime.MainLayer` uses the KrishnamurtiVP291 ayanamsa and Placidus houses.
+`Runtime.MainLayer` uses the Lahiri ayanamsa and whole-sign houses.
 Every result records the settings it used, so you can reproduce it.
 
-For Parashari readings, build the runtime with Lahiri and whole-sign houses:
+For KP readings, build the runtime with KrishnamurtiVP291 and Placidus houses:
 
 ```ts
 import { AstroParams, Swisseph } from "astro-ascendant";
@@ -345,7 +345,7 @@ import { Layer, ManagedRuntime } from "effect";
 
 const runtime = ManagedRuntime.make(
   Layer.mergeAll(
-    AstroParams.layer({ ayanamsa: "Lahiri", houseSystem: "WholeSign" }),
+    AstroParams.layer({ ayanamsa: "KrishnamurtiVP291", houseSystem: "Placidus" }),
     Swisseph.SwissephCachedLayer,
   ),
 );

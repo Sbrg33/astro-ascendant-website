@@ -3,7 +3,7 @@ title: Transit
 description: Mechanics-only search for the next or previous transit events of one graha.
 ---
 
-{/* Generated from astro-ascendant@6.2.1. Do not edit by hand. Run `make sync-api` to regenerate. */}
+{/* Generated from astro-ascendant@7.0.0. Do not edit by hand. Run `make sync-api` to regenerate. */}
 
 Import from `astro-ascendant/transit`:
 
@@ -137,6 +137,9 @@ const TransitRequest: Schema.Struct<{
   >;
   readonly maxYears: Schema.optionalKey<Schema.Finite>;
   readonly precisionMinutes: Schema.optionalKey<Schema.Finite>;
+
+  /** At most one entry per supported Division, so request size cannot scale chart enrichment work. */
+
   readonly includeCharts: Schema.optionalKey<
     Schema.$Array<
       Schema.Literals<

@@ -14,10 +14,10 @@ from the environment, and check which ones a result used.
 | --- | --- | --- | --- |
 | KP readings, using cusps, star lords, sub lords, and significators | `KrishnamurtiVP291` | `Placidus` | KP |
 | Parashari readings, using signs and divisional charts | `Lahiri` | `WholeSign` | Parashari |
-| No preference | Leave the defaults | | KP |
+| No preference | Leave the defaults | | Parashari |
 
-The defaults are `KrishnamurtiVP291` with `Placidus`: set nothing and you work
-in the KP school. Never mix the two schools in one judgment. To offer both, run
+The defaults are `Lahiri` with `WholeSign`: set nothing and you work in the
+Parashari school. For KP, set `KrishnamurtiVP291` with `Placidus` yourself. Never mix the two schools in one judgment. To offer both, run
 each with its own settings, as in [Both schools](#both-schools).
 
 ## Ayanamsa and house system
@@ -50,8 +50,11 @@ const runtime = ManagedRuntime.make(
 ```
 
 `AstroParams.layer` takes an `Options` value, so TypeScript rejects unknown
-ayanamsa and house-system names. `AstroParams.DefaultAstroParams` holds the
-defaults that `Runtime.MainLayer` uses.
+ayanamsa and house-system names. It also decodes the value at runtime, so an
+unknown name that slips past the types fails with a `Schema.SchemaError`.
+
+`AstroParams.DefaultAstroParams` holds the defaults that `Runtime.MainLayer`
+uses.
 
 ## Effect on results
 
@@ -79,9 +82,9 @@ common:
 
 | Name | Notes |
 | --- | --- |
-| `KrishnamurtiVP291` | A variant of the Krishnamurti ayanamsa. The library default, and the KP choice. |
+| `KrishnamurtiVP291` | A variant of the Krishnamurti ayanamsa. The KP choice. Set it explicitly. |
 | `Krishnamurti` | The original Krishnamurti ayanamsa. |
-| `Lahiri` | The Chitrapaksha ayanamsa, widely used for Parashari work. |
+| `Lahiri` | The Chitrapaksha ayanamsa, widely used for Parashari work. The library default. |
 | `Raman` | Named for B. V. Raman. |
 | `FaganBradley` | The standard for Western sidereal astrology. |
 | `Yukteshwar` | Named for Sri Yukteshwar. |
@@ -182,12 +185,12 @@ list as a type.
 
 ### House systems
 
-Ascendant supports 13 house systems. `Placidus` is the default.
+Ascendant supports 13 house systems. `WholeSign` is the default.
 
 | Name | How it divides the houses |
 | --- | --- |
-| `Placidus` | By time. Unequal houses. The default. |
-| `WholeSign` | One sign per house. The Lagna's sign is house 1, and every house is 30°. |
+| `Placidus` | By time. Unequal houses. The KP choice. |
+| `WholeSign` | One sign per house. The Lagna's sign is house 1, and every house is 30°. The default. |
 | `Koch` | By time, from the birthplace meridian. Unequal houses. |
 | `Equal` | Twelve 30° houses counted from the Lagna's exact degree. |
 | `VehlowEqual` | Equal 30° houses with the Lagna in the middle of house 1. |

@@ -3,7 +3,7 @@ title: AstroParams
 description: Astro parameter configuration for ayanamsa and house-system selection.
 ---
 
-{/* Generated from astro-ascendant@6.2.1. Do not edit by hand. Run `make sync-api` to regenerate. */}
+{/* Generated from astro-ascendant@7.0.0. Do not edit by hand. Run `make sync-api` to regenerate. */}
 
 Import from `astro-ascendant/astro-params`:
 
@@ -16,7 +16,9 @@ import * as AstroParams from "astro-ascendant/astro-params";
 ### `layer`
 
 ```ts
-function layer(options: Options): Layer.Layer<Service, never, never>;
+function layer(
+  options: Options,
+): Layer.Layer<Service, Schema.SchemaError, never>;
 ```
 
 ### `layerConfig`
@@ -24,7 +26,7 @@ function layer(options: Options): Layer.Layer<Service, never, never>;
 ```ts
 function layerConfig(
   config: Config.Wrap<Options>,
-): Layer.Layer<Service, Config.ConfigError, never>;
+): Layer.Layer<Service, Config.ConfigError | Schema.SchemaError, never>;
 ```
 
 ## Classes

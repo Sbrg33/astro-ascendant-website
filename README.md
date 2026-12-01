@@ -24,8 +24,8 @@ Python has its own docs in the
 
 ## How calculations work
 
-By default Ascendant uses the sidereal zodiac, KrishnamurtiVP291 ayanamsa, and
-Placidus houses.
+By default Ascendant uses the sidereal zodiac, Lahiri ayanamsa, and
+whole-sign houses.
 
 Methods are named so you can check and repeat a result. A reading is guidance,
 not certainty, and not a substitute for medical, legal, or financial advice.

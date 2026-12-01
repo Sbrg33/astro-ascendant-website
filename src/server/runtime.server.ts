@@ -1,5 +1,5 @@
 import { AstroParams, Ephemeris, Swisseph } from "astro-ascendant";
-import { Layer, ManagedRuntime } from "effect";
+import { Layer, ManagedRuntime, type Schema } from "effect";
 
 const ChartLayer = Layer.mergeAll(
   AstroParams.layer({ ayanamsa: "Lahiri", houseSystem: "WholeSign" }),
@@ -11,7 +11,7 @@ const runtime = ((
     __ascendantChartRuntime?: ReturnType<
       typeof ManagedRuntime.make<
         AstroParams.AstroParams | Ephemeris.Ephemeris,
-        never
+        Schema.SchemaError
       >
     >;
   }

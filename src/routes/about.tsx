@@ -88,7 +88,7 @@ function AboutPage() {
             “Millionaires don’t use astrology, billionaires do.”
           </blockquote>
           <figcaption className="w-full text-right font-serif text-xs text-muted-foreground">
-            – J.P. Morgan
+            - J.P. Morgan
           </figcaption>
         </figure>
 
