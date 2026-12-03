@@ -349,10 +349,10 @@ html {
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Mirror the scrollbar gutter on both edges only for pages inside the site
-   frame (the landing page); docs pages run edge to edge. */
+/* Reserve the scrollbar's space on pages inside the site frame, so opening a
+   dialog does not shift them. One edge only: the banner runs to the other. */
 html:has([data-site-frame]) {
-  scrollbar-gutter: stable both-edges;
+  scrollbar-gutter: stable;
 }
 
 html > body[data-scroll-locked] {
@@ -382,37 +382,75 @@ body {
   inset: 0;
 }
 
-/*
- * A full-width band whose top rule ends in two small inward-pointing
- * triangles, one at each edge of the page. The triangles are zero-size boxes
- * drawn with one coloured border, centred on the rule.
- */
-.section-ticks {
-  --tick-size: 5px;
-  --tick-color: color-mix(in oklab, var(--border), var(--foreground) 40%);
-  position: relative;
+/* A band opened by a hairline that runs the width of the page column. */
+.section-rule {
   border-top: 1px solid var(--border);
 }
 
-.section-ticks::before,
-.section-ticks::after {
-  content: "";
-  position: absolute;
-  top: calc(-1 * var(--tick-size) - 0.5px);
-  border: var(--tick-size) solid transparent;
-  pointer-events: none;
+/*
+ * The banner spans the screen but is clipped to the page column, with rounded
+ * corners, until scrolling opens it: `--expand` runs 0 to 1 (set by
+ * useScrollExpand). Clipping leaves its layout alone, so the canvas behind
+ * it never resizes. `--banner-gutter` matches the site frame's padding.
+ */
+.hero-banner {
+  --banner-gutter: 1.25rem;
+  --banner-closed: calc(1 - var(--expand, 0));
+  clip-path: inset(
+    0 calc(var(--banner-closed) * max(var(--banner-gutter), (100% - 84rem) / 2 + var(--banner-gutter)))
+      round calc(var(--banner-closed) * 0.75rem)
+  );
 }
 
-.section-ticks::before {
-  left: 0;
-  border-left-color: var(--tick-color);
-  border-right-width: 0;
+@media (min-width: 40rem) {
+  .hero-banner {
+    --banner-gutter: 2rem;
+  }
 }
 
-.section-ticks::after {
-  right: 0;
-  border-right-color: var(--tick-color);
-  border-left-width: 0;
+@media (min-width: 64rem) {
+  .hero-banner {
+    --banner-gutter: 3rem;
+  }
+}
+
+/* The banner's title, lead and actions rise into place one after another. */
+@keyframes banner-rise {
+  from {
+    opacity: 0;
+    transform: translateY(1rem);
+  }
+}
+
+.banner-rise {
+  animation: banner-rise 0.9s var(--ease-out) both;
+}
+
+.banner-rise:nth-child(3) {
+  animation-delay: 0.12s;
+}
+
+.banner-rise:nth-child(4) {
+  animation-delay: 0.24s;
+}
+
+/* A band fades up as it scrolls into view, where scroll timelines exist;
+   elsewhere it is simply there. */
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(1.5rem);
+  }
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .reveal {
+      animation: reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 40%;
+    }
+  }
 }
 
 @theme inline {
@@ -551,9 +589,13 @@ body {
   fill: var(--muted);
 }
 
+/* The library outlines these two discs with a hairline in the text colour.
+   Each sits a few units from a ring drawn on purpose (the sign band's inner
+   edge and the house ring), so the outline doubles that line; it is dropped. */
 .kp-costar-chart > svg:first-of-type circle[r="243"],
 .kp-costar-chart > svg:first-of-type circle[r="206"] {
   fill: var(--background);
+  stroke: none;
 }
 
 .kp-costar-chart .astro-zodiac-ring {

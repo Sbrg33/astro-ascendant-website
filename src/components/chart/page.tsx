@@ -11,9 +11,7 @@ import { ChatGptIcon } from "@/components/chart/chatgpt-icon";
 import { HeroConversation } from "@/components/chart/hero-conversation";
 import { ChartDetailsEditor } from "@/components/chart/details-editor";
 import {
-  gutterClassName,
-  heroLeadClassName,
-  heroTitleClassName,
+  mediaPanelClassName,
   SiteFrame,
   SiteFrameEnd,
   SiteHeader,
@@ -157,7 +155,7 @@ interface ReportBirth {
   utcIso: string | null;
 }
 
-/** Hairline-divided stat row: one grid, space and a single divider line. */
+/** Headline facts in a row under a rule, each value set in serif. */
 export function KpiStrip({
   items,
   className,
@@ -168,20 +166,20 @@ export function KpiStrip({
   return (
     <dl
       className={cn(
-        "border-border/70 bg-border/70 grid grid-cols-2 gap-px overflow-hidden rounded-xl border sm:grid-cols-4",
+        "border-border grid grid-cols-2 gap-x-6 border-t sm:grid-cols-4 sm:gap-x-0 sm:divide-x",
         className,
       )}
     >
       {items.map((item) => (
         <div
           key={item.label}
-          className="bg-background min-w-0 px-2.5 py-2 sm:px-4 sm:py-3"
+          className="border-border min-w-0 py-4 sm:px-6 sm:py-5 sm:first:ps-0"
         >
-          <dt className="text-muted-foreground text-[10px] font-medium tracking-[0.14em] uppercase sm:text-[11px]">
+          <dt className="text-muted-foreground text-[11px] font-medium tracking-[0.14em] uppercase">
             {item.label}
           </dt>
           <dd
-            className="text-foreground mt-0.5 truncate text-sm tabular-nums sm:mt-1"
+            className="text-foreground mt-1.5 truncate font-serif text-base tabular-nums sm:mt-2 sm:text-xl"
             title={item.value}
           >
             {item.value}
@@ -194,7 +192,7 @@ export function KpiStrip({
 
 /** The landing hero's type, a step smaller: a name sits beside the edit action. */
 export const reportTitleClassName =
-  "text-foreground text-3xl font-medium tracking-tight text-balance sm:text-4xl lg:text-5xl";
+  "text-foreground font-serif text-3xl leading-[1.1] tracking-tight text-balance sm:text-4xl lg:text-5xl";
 
 /**
  * The chart generator, outside the docs shell. Opens as a report on one
@@ -236,8 +234,8 @@ export function ChartPage() {
         <SiteHeader />
 
         {hasBirth ? (
-          <section className="section-ticks">
-            <div className={`w-full py-10 sm:py-16 ${gutterClassName}`}>
+          <section>
+            <div className="w-full pt-6 pb-2 sm:pt-10 sm:pb-4">
               <div className="flex items-start justify-between gap-3">
                 <h1 className={`min-w-0 ${reportTitleClassName}`}>
                   {birth.name || "Untitled chart"}
@@ -275,7 +273,7 @@ export function ChartPage() {
               </dl>
               {result ? <ChartActions className="mt-6 sm:mt-8" /> : null}
               {summary ? (
-                <KpiStrip items={summary.items} className="mt-8 sm:mt-12" />
+                <KpiStrip items={summary.items} className="mt-6 sm:mt-8" />
               ) : null}
             </div>
           </section>
@@ -283,18 +281,16 @@ export function ChartPage() {
           <section
             id={showResults ? undefined : "content"}
             aria-label="Create horoscope"
-            className="section-ticks divide-border grid flex-1 md:grid-cols-2 md:divide-x"
+            className="grid flex-1 items-center gap-10 pt-8 pb-16 sm:pt-12 sm:pb-24 lg:grid-cols-2 lg:gap-12"
           >
-            <div
-              className={`flex flex-col items-center justify-center py-16 text-center sm:py-24 md:items-start md:text-left ${gutterClassName}`}
-            >
-              <h1 className={`max-w-xl ${heroTitleClassName}`}>
+            <div className="flex flex-col items-start">
+              <h1 className="text-foreground font-serif text-4xl leading-[1.1] tracking-tight text-balance sm:text-5xl">
                 Create horoscope
               </h1>
-              <p className={heroLeadClassName}>
+              <p className="text-muted-foreground mt-5 max-w-xl text-base leading-relaxed text-pretty sm:text-lg">
                 Uncover personalised insights about your career,
                 relationships, timing, and life patterns with{" "}
-                <span className="text-primary font-semibold whitespace-nowrap">
+                <span className="text-foreground font-semibold whitespace-nowrap">
                   <ChatGptIcon
                     aria-hidden="true"
                     className="-my-2 me-0.5 inline-block size-8 align-middle"
@@ -309,15 +305,13 @@ export function ChartPage() {
               </p>
               <ExpandingActionButton
                 icon={<DottedPencil className="size-5" />}
-                className="mt-8 w-full sm:w-auto"
+                className="mt-10 w-full sm:w-auto"
                 onClick={() => setEditorOpen(true)}
               >
                 Enter birth details
               </ExpandingActionButton>
             </div>
-            <div
-              className={`border-border flex items-center justify-center py-14 max-md:border-t sm:py-20 ${gutterClassName}`}
-            >
+            <div className={mediaPanelClassName}>
               <HeroConversation />
             </div>
           </section>

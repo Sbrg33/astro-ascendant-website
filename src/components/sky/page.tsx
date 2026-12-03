@@ -18,7 +18,6 @@ import { ChartCalculating, ChartFailure } from "@/components/chart/results";
 import { useChartSession } from "@/components/chart/session";
 import { ChartSignHouseCharts } from "@/components/chart/sign-house-chart";
 import {
-  gutterClassName,
   SiteFrame,
   SiteFrameEnd,
   SiteHeader,
@@ -431,10 +430,10 @@ function SkyContent() {
     <>
       <section
         aria-label={TITLE}
-        className="section-ticks"
+        className="section-rule"
       >
         <div
-          className={`flex flex-col items-center justify-center py-8 text-center sm:py-12 md:items-start md:text-left ${gutterClassName}`}
+          className="flex flex-col items-center justify-center py-8 text-center sm:py-12 md:items-start md:text-left"
         >
           <h1 className="text-foreground max-w-xl text-2xl font-medium tracking-tight text-balance sm:text-4xl">
             {TITLE}
@@ -488,15 +487,15 @@ function SkyContent() {
       </section>
 
       {result ? (
-        <section aria-label="Headline positions" className="section-ticks">
-          <div className={`w-full py-6 sm:py-10 ${gutterClassName}`}>
+        <section aria-label="Headline positions" className="section-rule">
+          <div className="w-full py-6 sm:py-10">
             <KpiStrip items={skySummary(result)} />
           </div>
         </section>
       ) : null}
 
-      <main id="content" className="section-ticks w-full flex-1">
-        <div className={`w-full pt-4 pb-4 sm:py-10 ${gutterClassName}`}>
+      <main id="content" className="section-rule w-full flex-1">
+        <div className="w-full pt-4 pb-4 sm:py-10">
           <SkyResults onChangePlace={() => setEditorOpen(true)} />
         </div>
       </main>

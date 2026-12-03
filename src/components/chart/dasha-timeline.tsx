@@ -1,5 +1,5 @@
-import type { ChartDashaPeriod } from "@/lib/chart";
-import { SubsectionTitle } from "@/components/subsection-title";
+import { useState } from "react";
+import { Switcher } from "@/components/chart/switcher";
 import { useChartSession } from "@/components/chart/session";
 import { DashaOutline } from "@/components/chart/dasha-outline";
 
@@ -12,50 +12,44 @@ const dashaIntros: Record<string, string> = {
     "Periods through the fixed signs, read for health and stability.",
 };
 
-function DashaSystem({
-  name,
-  periods,
-  now,
-  birth,
-  depth,
-}: {
-  name: string;
-  birth: string;
-  periods: ChartDashaPeriod[];
-  now: string;
-  depth: 2 | 4;
-}) {
-  return (
-    <div className="flex min-w-0 flex-col gap-4">
-      <SubsectionTitle title={name} info={dashaIntros[name]} />
-      <DashaOutline periods={periods} now={now} birth={birth} depth={depth} label={name} />
-    </div>
-  );
-}
+const DASHA_SYSTEMS = [
+  { value: "vimshottari", label: "Vimshottari", depth: 4 },
+  { value: "chara", label: "Chara", depth: 2 },
+  { value: "sthira", label: "Sthira", depth: 2 },
+] as const;
 
-/** Vimshottari across the full width, to four levels; Chara and Sthira side by side. */
+type DashaSystemId = (typeof DASHA_SYSTEMS)[number]["value"];
+
+/** Vimshottari, Chara or Sthira, one at a time; Vimshottari runs four levels deep. */
 export function ChartDashaTimelines() {
   const {
     state: { result },
     clock,
   } = useChartSession();
+  const [system, setSystem] = useState<DashaSystemId>("vimshottari");
   if (!result) {
     return null;
   }
-  const now = clock();
-  const birth = result.birth.utcIso;
+  const chosen = DASHA_SYSTEMS.find((item) => item.value === system)!;
   return (
-    <div className="flex flex-col gap-14 sm:gap-16">
-      <DashaSystem
-        name="Vimshottari"
-        periods={result.dasha.vimshottari}
-        now={now}
-        birth={birth}
-        depth={4}
+    <div>
+      <Switcher
+        label="Dasha system"
+        panelId="dasha-panel"
+        value={system}
+        onChange={setSystem}
+        options={DASHA_SYSTEMS}
+        info={dashaIntros[chosen.label]}
       />
-      <div className="grid items-start gap-14 lg:grid-cols-2 lg:gap-6">
-        <DashaSystem name="Chara" periods={result.dasha.chara} now={now} birth={birth} depth={2} />
-        <DashaSystem name="Sthira" periods={result.dasha.sthira} now={now} birth={birth} depth={2} />
+      <div id="dasha-panel" role="tabpanel" className="mt-6">
+        <DashaOutline
+          key={system}
+          periods={result.dasha[system]}
+          now={clock()}
+          birth={result.birth.utcIso}
+          depth={chosen.depth}
+          label={chosen.label}
+        />
       </div>
     </div>
   );

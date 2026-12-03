@@ -9,13 +9,14 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { gutterClassName, SectionHeading } from "@/components/site-frame";
+import { ClosingBand, SectionHeading } from "@/components/site-frame";
 import { cn } from "cn";
 import { InfoTip } from "@/components/info-tip";
 import { SubsectionTitle } from "@/components/subsection-title";
 import { ChartActions } from "@/components/chart/results";
 import { useChartSession } from "@/components/chart/session";
-import { ChartSignHouseCharts } from "@/components/chart/sign-house-chart";
+import { ChartSignHouseSwitcher } from "@/components/chart/sign-house-chart";
+import { Switcher } from "@/components/chart/switcher";
 import {
   ChartDashaTimelines,
   ChartKpDashaTimeline,
@@ -144,45 +145,44 @@ function ChartJaiminiTables() {
   );
 }
 
-function Subsection({
-  title,
-  className,
-  children,
-}: {
-  title: string;
-  className?: string;
-  children: ReactNode;
-}) {
-  return (
-    <div className={cn("flex min-w-0 flex-col gap-4", className)}>
-      <SubsectionTitle title={title} />
-      {children}
-    </div>
-  );
-}
+const KP_VIEWS = [
+  { value: "planets", label: "Planets" },
+  { value: "cusps", label: "Cusps" },
+  { value: "dasha", label: "Dasha" },
+] as const;
 
-/** The wheel beside the planets, then the cusps and the KP dasha. */
+type KpView = (typeof KP_VIEWS)[number]["value"];
+
+/** The wheel beside the planets, or the cusps, or the KP dasha: one at a time. */
 function ChartKpPanels() {
   const {
     state: { result },
   } = useChartSession();
+  const [view, setView] = useState<KpView>("planets");
   if (!result) {
     return null;
   }
   return (
-    <div className="flex flex-col gap-12 sm:gap-14">
-      <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-8">
-        <ChartKpCircularChart />
-        <Subsection title="Planets">
-          <ChartKpTable />
-        </Subsection>
+    <div>
+      <Switcher
+        label="KP view"
+        panelId="kp-panel"
+        value={view}
+        onChange={setView}
+        options={KP_VIEWS}
+      />
+      <div id="kp-panel" role="tabpanel" className="mt-6">
+        {view === "planets" ? (
+          <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-12">
+            <ChartKpCircularChart />
+            <ChartKpTable />
+          </div>
+        ) : view === "cusps" ? (
+          <ChartKpCuspTable />
+        ) : (
+          <ChartKpDashaTimeline />
+        )}
       </div>
-      <Subsection title="Cusps">
-        <ChartKpCuspTable />
-      </Subsection>
-      <Subsection title="Vimshottari, KP ayanamsa">
-        <ChartKpDashaTimeline />
-      </Subsection>
     </div>
   );
 }
@@ -266,7 +266,10 @@ const REPORT_SECTIONS = [
 
 type SectionId = (typeof REPORT_SECTIONS)[number]["id"];
 
-/** One band of the report, laid out like a landing page section. */
+/**
+ * One section of the report: its title, then its content across the full
+ * width of the page column, so wide tables are not squeezed.
+ */
 function ReportSection({
   id,
   title,
@@ -276,58 +279,67 @@ function ReportSection({
   id: SectionId;
   title: string;
   /** The essentials, behind an info button beside the title. */
-  info?: ReactNode;
+  info?: string;
   children: ReactNode;
 }) {
   return (
     <section
       id={id}
       aria-labelledby={`${id}-title`}
-      className={`section-ticks scroll-mt-6 py-14 sm:py-20 ${gutterClassName}`}
+      className="scroll-mt-6 pt-8 pb-12 sm:pt-10 sm:pb-16"
     >
       <SectionHeading
         id={`${id}-title`}
         title={title}
         info={info ? <InfoTip label={title}>{info}</InfoTip> : undefined}
       />
-      <div className="mt-10 sm:mt-14">{children}</div>
+      <div className="mt-6 min-w-0 sm:mt-8">{children}</div>
     </section>
   );
 }
 
-/** The section whose band has reached a third of the way down the screen. */
-function useCurrentSection(): SectionId {
+const isSectionId = (value: string): value is SectionId =>
+  REPORT_SECTIONS.some((section) => section.id === value);
+
+/**
+ * The section on show. It starts from the address's hash, so a link to
+ * #dasha opens on the dashas, and choosing another rewrites the hash and
+ * brings the new section's title to the top of the screen.
+ */
+function useReportSection() {
   const [current, setCurrent] = useState<SectionId>(REPORT_SECTIONS[0].id);
+  const reduce = useReducedMotion();
   useEffect(() => {
-    const update = () => {
-      const line = window.innerHeight / 3;
-      let next: SectionId = REPORT_SECTIONS[0].id;
-      for (const section of REPORT_SECTIONS) {
-        const element = document.getElementById(section.id);
-        if (element && element.getBoundingClientRect().top <= line) {
-          next = section.id;
-        }
-      }
-      setCurrent(next);
-    };
-    update();
-    window.addEventListener("scroll", update, { passive: true });
-    window.addEventListener("resize", update);
-    return () => {
-      window.removeEventListener("scroll", update);
-      window.removeEventListener("resize", update);
-    };
+    const hash = window.location.hash.slice(1);
+    if (isSectionId(hash)) {
+      setCurrent(hash);
+    }
   }, []);
-  return current;
+  const select = (id: SectionId) => {
+    setCurrent(id);
+    window.history.replaceState(null, "", `#${id}`);
+    // Wait for the new section to render before scrolling to it.
+    requestAnimationFrame(() => {
+      document.getElementById(id)?.scrollIntoView({
+        behavior: reduce ? "auto" : "smooth",
+        block: "start",
+      });
+    });
+  };
+  return [current, select] as const;
 }
 
 /**
- * Jump links to each band, in a frosted pill floating at the foot of the
- * screen where a thumb reaches. Every section stays on the page; the pill only
- * scrolls to one and marks the one being read.
+ * The sections, in a frosted pill floating at the foot of the screen where a
+ * thumb reaches. The report shows one section at a time; the pill picks it.
  */
-function ReportNav() {
-  const current = useCurrentSection();
+function ReportNav({
+  current,
+  onSelect,
+}: {
+  current: SectionId;
+  onSelect: (id: SectionId) => void;
+}) {
   const reduce = useReducedMotion();
   return (
     <nav
@@ -341,14 +353,10 @@ function ReportNav() {
             <li key={section.id} className="flex-1">
               <a
                 href={`#${section.id}`}
-                aria-current={active ? "location" : undefined}
+                aria-current={active ? "page" : undefined}
                 onClick={(event) => {
                   event.preventDefault();
-                  document.getElementById(section.id)?.scrollIntoView({
-                    behavior: reduce ? "auto" : "smooth",
-                    block: "start",
-                  });
-                  window.history.replaceState(null, "", `#${section.id}`);
+                  onSelect(section.id);
                 }}
                 className={cn(
                   "relative flex h-9 items-center justify-center rounded-full px-2 text-xs font-medium transition-colors duration-150 ease-out sm:text-sm",
@@ -379,72 +387,63 @@ function ReportNav() {
 }
 
 /**
- * The whole report on one page: every section is a band, nothing hidden.
- * ChartResultSwitch loads it on demand, so the form opens without it.
+ * The report, one section at a time. ChartResultSwitch loads it on demand,
+ * so the form opens without it.
  */
 export default function ChartReport() {
   const {
     state: { result },
   } = useChartSession();
+  const [current, select] = useReportSection();
   if (!result) {
     return null;
   }
   return (
     <>
-      <ReportSection
-        id="charts"
-        title="Birth charts"
-      >
-        <ChartSignHouseCharts />
-      </ReportSection>
+      {current === "charts" ? (
+        <ReportSection id="charts" title="Birth charts">
+          <ChartSignHouseSwitcher />
+        </ReportSection>
+      ) : current === "dasha" ? (
+        <ReportSection
+          id="dasha"
+          title="Dashas"
+          info="Periods of your life, each ruled by a planet or a sign. Open one to see the periods inside it."
+        >
+          <ChartDashaTimelines />
+        </ReportSection>
+      ) : current === "kp" ? (
+        <ReportSection
+          id="kp"
+          title="Krishnamurthi Paddhati"
+          info={`A timing system using the ${result.kp.astroParams.ayanamsa} ayanamsa and ${result.kp.astroParams.houseSystem} houses.`}
+        >
+          <ChartKpPanels />
+        </ReportSection>
+      ) : current === "jaimini" ? (
+        <ReportSection id="jaimini" title="Jaimini">
+          <ChartJaiminiTables />
+        </ReportSection>
+      ) : (
+        <ReportSection
+          id="sav"
+          title="Sarvashtakavarga"
+          info="How strongly each sign supports each planet. Highlighted is a planet's strongest sign; red its weakest."
+        >
+          <ChartSavTable />
+        </ReportSection>
+      )}
 
-      <ReportSection
-        id="dasha"
-        title="Dashas"
-        info="Periods of your life, each ruled by a planet or a sign. Open one to see the periods inside it."
+      <ClosingBand
+        title="Ask about your chart"
+        description="Send this chart to ChatGPT, Claude or Gemini with the /ascendant skill, or keep a copy as a PDF."
       >
-        <ChartDashaTimelines />
-      </ReportSection>
-
-      <ReportSection
-        id="kp"
-        title="Krishnamurthi Paddhati"
-        info={`A timing system using the ${result.kp.astroParams.ayanamsa} ayanamsa and ${result.kp.astroParams.houseSystem} houses.`}
-      >
-        <ChartKpPanels />
-      </ReportSection>
-
-      <ReportSection
-        id="jaimini"
-        title="Jaimini"
-      >
-        <ChartJaiminiTables />
-      </ReportSection>
-
-      <ReportSection
-        id="sav"
-        title="Sarvashtakavarga"
-        info="How strongly each sign supports each planet. Highlighted is a planet's strongest sign; red its weakest."
-      >
-        <ChartSavTable />
-      </ReportSection>
-
-      <section
-        className={`section-ticks bg-card/40 flex flex-col items-center py-16 text-center sm:py-24 ${gutterClassName}`}
-      >
-        <h2 className="text-foreground text-2xl font-medium tracking-tight text-balance sm:text-3xl">
-          Ask about your chart
-        </h2>
-        <p className="text-muted-foreground mt-3 max-w-xl text-sm leading-relaxed text-pretty sm:text-base">
-          Send this chart to ChatGPT, Claude or Gemini with the /ascendant
-          skill, or keep a copy as a PDF.
-        </p>
-        <ChartActions className="mt-8 justify-center" />
-      </section>
+        <ChartActions />
+      </ClosingBand>
 
       {/* Clearance so the floating nav never covers the last band. */}
       <div aria-hidden="true" className="h-20" />
-      <ReportNav />
+      <ReportNav current={current} onSelect={select} />
     </>
   );
 }
