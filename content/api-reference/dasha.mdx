@@ -3,7 +3,7 @@ title: Dasha
 description: Vimshottari, Chara, and Sthira dasha calculations and queries.
 ---
 
-{/* Generated from astro-ascendant@7.0.0. Do not edit by hand. Run `make sync-api` to regenerate. */}
+{/* Generated from astro-ascendant@7.1.0. Do not edit by hand. Run `make sync-api` to regenerate. */}
 
 Import from `astro-ascendant/dasha`:
 
@@ -25,26 +25,24 @@ class DashaCalculationError extends DashaCalculationError_base {}
 class DashaEvidenceError extends DashaEvidenceError_base {}
 ```
 
-## Interfaces
-
-### `PratyantarDasha`
-
-```ts
-interface PratyantarDasha extends Schema.Schema.Type<typeof PratyantarDasha> {}
-```
-
-### `SookshmaDasha`
-
-```ts
-interface SookshmaDasha extends Schema.Schema.Type<typeof SookshmaDasha> {}
-```
-
 ## Types
 
 ### `EligibleBrahmaPlanet`
 
 ```ts
 type EligibleBrahmaPlanet = typeof EligibleBrahmaPlanets.Type;
+```
+
+### `PratyantarDasha`
+
+```ts
+type PratyantarDasha = typeof PratyantarDasha.Type;
+```
+
+### `SookshmaDasha`
+
+```ts
+type SookshmaDasha = typeof SookshmaDasha.Type;
 ```
 
 ## Constants

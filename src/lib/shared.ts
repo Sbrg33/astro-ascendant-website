@@ -32,6 +32,6 @@ export const skillsGitConfig = {
 };
 
 /** The astro-ascendant release shown in the site header. */
-export const libraryVersion = "7.0";
+export const libraryVersion = "7.1";
 
 export const changelogUrl = `https://github.com/${gitConfig.user}/${gitConfig.repo}/blob/${gitConfig.branch}/CHANGELOG.md`;

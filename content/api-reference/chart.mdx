@@ -3,7 +3,7 @@ title: Chart
 description: Chart generation and placement models for D1 and divisional charts.
 ---
 
-{/* Generated from astro-ascendant@7.0.0. Do not edit by hand. Run `make sync-api` to regenerate. */}
+{/* Generated from astro-ascendant@7.1.0. Do not edit by hand. Run `make sync-api` to regenerate. */}
 
 Import from `astro-ascendant/chart`:
 
@@ -16,7 +16,14 @@ import * as Chart from "astro-ascendant/chart";
 ### `generate`
 
 ```ts
-const generate: (input: ChartParams, divisions?: readonly (1 | 2 | 3 | 4 | 7 | 9 | 10 | 12 | 16 | 20 | 24 | 27 | 30 | 40 | 45 | 60)[] | undefined) => Effect.Effect<{
+const generate: (input: {
+    readonly moment: {
+        readonly date: import("effect/DateTime").Utc;
+    };
+    readonly latitude: number;
+    readonly longitude: number;
+    readonly sex?: "Female" | "Male";
+}, divisions?: readonly (1 | 2 | 3 | 4 | 7 | 9 | 10 | 12 | 16 | 20 | 24 | 27 | 30 | 40 | 45 | 60)[] | undefined) => Effect.Effect<{
     readonly placements: {
         readonly lagna: {
             readonly name: "Lagna";
@@ -32,7 +39,7 @@ const generate: (input: ChartParams, divisions?: readonly (1 | 2 | 3 | 4 | 7 | 9
             readonly longitude: number & import("effect/Brand").Brand<"Longitude">;
             readonly is_retrograde: boolean;
             readonly star: {
-                readonly name: "Anuradha" | "Ardra" | "Ashlesha" | "Ashwini" | "Bharani" | "Chitra" | "Dhanishta" | "Hasta" | "Jyeshtha" | "Krittika" | "Magha" | "Mrigashira" | "Mula" | "Punarvasu" | "Purva Ashadha" | "Purva Bha
+                readonly name: "Anuradha" | "Ardra"
 // … truncated
 ```
 
@@ -144,36 +151,6 @@ class LocatedMomentValidationError extends LocatedMomentValidationError_base {}
 
 ## Interfaces
 
-### `ChartParams`
-
-```ts
-interface ChartParams extends Schema.Schema.Type<typeof ChartParams> {}
-```
-
-### `D1Chart`
-
-```ts
-interface D1Chart extends Schema.Schema.Type<typeof D1Chart> {}
-```
-
-### `D1House`
-
-```ts
-interface D1House extends Schema.Schema.Type<typeof D1House> {}
-```
-
-### `DivisionalChart`
-
-```ts
-interface DivisionalChart extends Schema.Schema.Type<typeof DivisionalChart> {}
-```
-
-### `DivisionalHouse`
-
-```ts
-interface DivisionalHouse extends Schema.Schema.Type<typeof DivisionalHouse> {}
-```
-
 ### `DivisionalTarget`
 
 ```ts
@@ -182,18 +159,6 @@ interface DivisionalTarget {
   readonly degree: Degree;
   readonly longitude: Longitude;
 }
-```
-
-### `LocatedMoment`
-
-```ts
-interface LocatedMoment extends Schema.Schema.Type<typeof LocatedMoment> {}
-```
-
-### `Placements`
-
-```ts
-interface Placements extends Schema.Schema.Type<typeof Placements> {}
 ```
 
 ### `SourcePosition`
@@ -217,10 +182,28 @@ interface Subdivision {
 
 ## Types
 
+### `ChartParams`
+
+```ts
+type ChartParams = typeof ChartParams.Type;
+```
+
 ### `CircleAngle`
 
 ```ts
 type CircleAngle = typeof CircleAngleSchema.Type;
+```
+
+### `D1Chart`
+
+```ts
+type D1Chart = typeof D1Chart.Type;
+```
+
+### `D1House`
+
+```ts
+type D1House = typeof D1House.Type;
 ```
 
 ### `Degree`
@@ -229,16 +212,40 @@ type CircleAngle = typeof CircleAngleSchema.Type;
 type Degree = typeof DegreeSchema.Type;
 ```
 
+### `DivisionalChart`
+
+```ts
+type DivisionalChart = typeof DivisionalChart.Type;
+```
+
 ### `DivisionalDivision`
 
 ```ts
 type DivisionalDivision = typeof DivisionalDivision.Type;
 ```
 
+### `DivisionalHouse`
+
+```ts
+type DivisionalHouse = typeof DivisionalHouse.Type;
+```
+
+### `LocatedMoment`
+
+```ts
+type LocatedMoment = typeof LocatedMoment.Type;
+```
+
 ### `Longitude`
 
 ```ts
 type Longitude = typeof LongitudeSchema.Type;
+```
+
+### `Placements`
+
+```ts
+type Placements = typeof Placements.Type;
 ```
 
 ## Constants
