@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import {
   buildDivisionView,
   SOUTH_INDIAN_GRID_TEMPLATE,
@@ -16,6 +16,7 @@ import {
 import { cn } from "@/lib/utils";
 import { formatLongitude, starAt } from "@/lib/zodiac";
 import { SubsectionTitle } from "@/components/subsection-title";
+import { Switcher } from "@/components/chart/switcher";
 
 function Root({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -345,6 +346,39 @@ export function ChartSignHouseCharts({
           <DivisionTable division={entry.division} />
         </section>
       ))}
+    </div>
+  );
+}
+
+/**
+ * The report's birth charts: Rashi or Navamsha, one at a time, with the chart
+ * on the left and its planets on the right, so the pair fits one screen.
+ */
+export function ChartSignHouseSwitcher() {
+  const [division, setDivision] = useState<"1" | "9">("1");
+  const entry = DIVISIONS.find((item) => String(item.division) === division)!;
+  return (
+    <div>
+      <Switcher
+        label="Divisional chart"
+        panelId="charts-panel"
+        value={division}
+        onChange={setDivision}
+        options={DIVISIONS.map((item) => ({
+          value: String(item.division) as "1" | "9",
+          label: item.name,
+          hint: item.code,
+        }))}
+        info={BIRTH_CAPTIONS[entry.caption]}
+      />
+      <div
+        id="charts-panel"
+        role="tabpanel"
+        className="mt-6 grid items-start gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-12"
+      >
+        <SignHouseChart division={entry.division} />
+        <DivisionTable division={entry.division} />
+      </div>
     </div>
   );
 }

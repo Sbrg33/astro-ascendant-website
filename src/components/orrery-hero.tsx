@@ -20,7 +20,7 @@ const DEG = Math.PI / 180;
 
 // Orbits are evenly spaced rather than to scale so the inner planets stay visible.
 const PLANETS: Record<OrreryPlanet, { color: string; orbit: number; size: number }> = {
-  mercury: { color: "#55524d", orbit: 18, size: 2 },
+  mercury: { color: "#6fb08c", orbit: 18, size: 2 },
   venus: { color: "#e2b04a", orbit: 27, size: 2.8 },
   earth: { color: "#3e6fa3", orbit: 37, size: 3 },
   mars: { color: "#c4643b", orbit: 47, size: 2.4 },
@@ -33,6 +33,30 @@ const MOON = { color: "#c9c4b8", orbit: 6, size: 1.1 };
 const SUN = { color: "#e0a63a", radius: 8.5 };
 
 type Body = OrreryPlanet | "moon";
+
+/** One colour per element, in sign order from Aries: fire, earth, air, water. */
+const ELEMENT_COLORS = ["#d9603b", "#5f9a55", "#d9a53a", "#3e7fb8"] as const;
+
+/** Each graha's mark on the bezel, in the colour of its body in the middle. */
+const GRAHA_COLORS: Record<Graha, string> = {
+  Sun: SUN.color,
+  Moon: MOON.color,
+  Mars: PLANETS.mars.color,
+  Mercury: PLANETS.mercury.color,
+  Jupiter: PLANETS.jupiter.color,
+  Venus: PLANETS.venus.color,
+  Saturn: PLANETS.saturn.color,
+  Rahu: "#7d6bc4",
+  Ketu: "#b0708f",
+};
+
+/**
+ * A colour pulled toward the page's text colour, so small type in it reads
+ * on the light card as well as the dark one while keeping its hue.
+ */
+function ink(color: string) {
+  return `color-mix(in oklab, ${color} 62%, var(--foreground))`;
+}
 
 /** The graha whose sign a hovered body's sight line points to. Earth sees the Sun. */
 const BODY_GRAHA: Record<Body, Graha> = {
@@ -121,12 +145,13 @@ function PlanetBody({ planet }: { planet: OrreryPlanet }) {
           rx={size * 1.9}
           ry={size * 0.6}
           fill="none"
-          stroke="currentColor"
-          strokeWidth={0.45}
+          stroke={color}
+          strokeOpacity={0.75}
+          strokeWidth={0.5}
           transform="rotate(-22)"
         />
       )}
-      <circle r={size} fill={color} stroke="currentColor" strokeWidth={0.5} />
+      <circle r={size} fill={color} />
       {planet === "jupiter" && (
         <path
           d={`M ${-size * 0.9} ${-size * 0.23} H ${size * 0.9} M ${-size * 0.95} ${size * 0.2} H ${size * 0.95}`}
@@ -167,12 +192,20 @@ export function OrreryHero() {
         aria-hidden="true"
         onPointerLeave={() => setHovered(null)}
       >
-        {/* Bezel: sign band */}
-        <circle r={R_SIGN_OUT} fill="none" stroke="currentColor" strokeWidth={0.6} />
-        <circle r={R_SIGN_IN} fill="none" stroke="currentColor" strokeWidth={0.45} />
+        <defs>
+          <radialGradient id="orrery-sun-glow">
+            <stop offset="35%" stopColor={SUN.color} stopOpacity={0.35} />
+            <stop offset="100%" stopColor={SUN.color} stopOpacity={0} />
+          </radialGradient>
+        </defs>
+
+        {/* Bezel: one tinted sector per sign, coloured by its element */}
         {SIGNS.map((sign, i) => {
+          const color = ELEMENT_COLORS[i % 4]!;
           const [x1, y1] = polar(i * 30, R_SIGN_IN);
           const [x2, y2] = polar(i * 30, R_SIGN_OUT);
+          const [x3, y3] = polar(i * 30 + 30, R_SIGN_OUT);
+          const [x4, y4] = polar(i * 30 + 30, R_SIGN_IN);
           const mid = i * 30 + 15;
           // Signs in the lower half read along the counter-clockwise arc;
           // those in the upper half run clockwise so no label is upside down.
@@ -184,7 +217,15 @@ export function OrreryHero() {
           const pathId = `orrery-sign-${i}`;
           return (
             <g key={sign}>
-              <line x1={x1} y1={y1} x2={x2} y2={y2} stroke="currentColor" strokeWidth={0.45} />
+              <path
+                d={`M ${x1} ${y1} L ${x2} ${y2} A ${R_SIGN_OUT} ${R_SIGN_OUT} 0 0 0 ${x3} ${y3} L ${x4} ${y4} A ${R_SIGN_IN} ${R_SIGN_IN} 0 0 1 ${x1} ${y1} Z`}
+                fill={color}
+                fillOpacity={0.2}
+                stroke={color}
+                strokeOpacity={0.7}
+                strokeWidth={0.4}
+                strokeLinejoin="round"
+              />
               <path
                 id={pathId}
                 d={`M ${ax} ${ay} A ${baseline} ${baseline} 0 0 ${upper ? 1 : 0} ${bx} ${by}`}
@@ -194,7 +235,7 @@ export function OrreryHero() {
                 fontSize={SIGN_FONT}
                 letterSpacing={0.9}
                 className="font-sans font-medium"
-                fill="currentColor"
+                fill={ink(color)}
               >
                 <textPath href={`#${pathId}`} startOffset="50%" textAnchor="middle">
                   {signShortName(sign).toUpperCase()}
@@ -216,8 +257,8 @@ export function OrreryHero() {
               y1={y1}
               x2={x2}
               y2={y2}
-              stroke="currentColor"
-              strokeOpacity={d % 5 === 0 ? 0.55 : 0.28}
+              stroke={ELEMENT_COLORS[Math.floor(d / 30) % 4]}
+              strokeOpacity={d % 5 === 0 ? 0.8 : 0.45}
               strokeWidth={0.22}
             />
           );
@@ -227,13 +268,13 @@ export function OrreryHero() {
         <circle
           r={R_NAK_IN}
           fill="none"
-          stroke="currentColor"
-          strokeOpacity={0.25}
+          stroke="var(--brand)"
+          strokeOpacity={0.45}
           strokeWidth={0.25}
         />
         {Array.from({ length: 27 }, (_, i) => {
           const [x, y] = polar(i * NAKSHATRA_SPAN, R_NAK_IN);
-          return <circle key={i} cx={x} cy={y} r={0.55} fill="currentColor" fillOpacity={0.5} />;
+          return <circle key={i} cx={x} cy={y} r={0.55} fill="var(--brand)" fillOpacity={0.8} />;
         })}
 
         {/* Orbits */}
@@ -242,19 +283,15 @@ export function OrreryHero() {
             key={planet}
             r={PLANETS[planet].orbit}
             fill="none"
-            stroke="currentColor"
-            strokeOpacity={0.14}
+            stroke={PLANETS[planet].color}
+            strokeOpacity={0.4}
             strokeWidth={0.3}
             strokeDasharray={planet === "earth" ? undefined : "0.6 1.2"}
           />
         ))}
 
-        <polygon
-          points={sunOutline(SUN.radius)}
-          fill={SUN.color}
-          stroke="currentColor"
-          strokeWidth={0.5}
-        />
+        <circle r={SUN.radius * 2.4} fill="url(#orrery-sun-glow)" />
+        <polygon points={sunOutline(SUN.radius)} fill={SUN.color} />
         <circle r={SUN.radius * 0.77} fill="none" stroke="#f5e6c4" strokeWidth={0.4} />
 
         {hydrated && (
@@ -269,14 +306,14 @@ export function OrreryHero() {
               const [tx2, ty2] = polar(longitude, R_NAK_IN - 2.6);
               const [lx, ly] = polar(longitude, R_MARK - tier * 5.2);
               return (
-                <g key={graha} fill="currentColor">
+                <g key={graha} fill={ink(GRAHA_COLORS[graha])}>
                   <line
                     x1={tx1}
                     y1={ty1}
                     x2={tx2}
                     y2={ty2}
-                    stroke="currentColor"
-                    strokeWidth={0.6}
+                    stroke={GRAHA_COLORS[graha]}
+                    strokeWidth={0.7}
                   />
                   <text
                     x={lx}
@@ -336,8 +373,8 @@ export function OrreryHero() {
                     <circle
                       r={MOON.orbit}
                       fill="none"
-                      stroke="currentColor"
-                      strokeOpacity={0.18}
+                      stroke={MOON.color}
+                      strokeOpacity={0.45}
                       strokeWidth={0.25}
                     />
                     <g
@@ -348,12 +385,7 @@ export function OrreryHero() {
                       }}
                     >
                       <circle r={2.6} fill="transparent" />
-                      <circle
-                        r={MOON.size}
-                        fill={MOON.color}
-                        stroke="currentColor"
-                        strokeWidth={0.4}
-                      />
+                      <circle r={MOON.size} fill={MOON.color} />
                     </g>
                   </>
                 )}

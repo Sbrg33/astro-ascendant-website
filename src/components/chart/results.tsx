@@ -4,7 +4,6 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/arc/button/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { gutterClassName } from "@/components/site-frame";
 import { cn } from "cn";
 import { useChartSession } from "@/components/chart/session";
 import {
@@ -113,14 +112,14 @@ export function ChartResultSwitch({
   return (
     <div role="status" className="flex flex-col">
       {notice ? (
-        <div className={`section-ticks py-6 sm:py-10 ${gutterClassName}`}>
+        <div className="section-rule py-6 sm:py-10">
           {notice}
         </div>
       ) : null}
       {result !== null ? (
         <Suspense
           fallback={
-            <div className={`section-ticks py-6 sm:py-10 ${gutterClassName}`}>
+            <div className="section-rule py-6 sm:py-10">
               <ChartCalculating />
             </div>
           }

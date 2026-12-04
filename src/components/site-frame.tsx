@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { Dialog } from "@base-ui/react/dialog";
 import { Menu } from "@base-ui/react/menu";
@@ -15,19 +15,31 @@ import { ThemeSwitch } from "fumadocs-ui/layouts/shared/slots/theme-switch";
 import { GithubDark } from "@/components/ui/svgs/githubDark";
 import { GithubLight } from "@/components/ui/svgs/githubLight";
 import { changelogUrl, gitConfig, libraryVersion } from "@/lib/shared";
+import { cn } from "cn";
 import { BrandWordmark } from "@/components/brand-wordmark";
-
-/** Horizontal gutters shared by every full-width band inside the frame. */
-export const gutterClassName = "px-4 sm:px-6 lg:px-10";
+import { HorizonCanvas } from "@/components/horizon-canvas";
 
 /**
- * The page frame shared by the landing and chart pages: a column inset a
- * little from the screen edges with a hairline on each side. Bands inside it
- * use `.section-ticks`, so their rules end in ticks against these lines.
+ * The page column shared by the landing, chart and sky pages: centred, capped
+ * in width, with the horizontal gutters. Bands inside it use `.section-rule`,
+ * so their hairlines run the width of the content, not the screen.
  */
-export function SiteFrame({ children }: { children: ReactNode }) {
+export function SiteFrame({
+  children,
+  className,
+}: {
+  children: ReactNode;
+  /** `flex-none` for a frame that holds only the header above a banner. */
+  className?: string;
+}) {
   return (
-    <div data-site-frame className="border-border mx-[3px] flex flex-1 flex-col border-x sm:mx-1.5 lg:mx-2.5">
+    <div
+      data-site-frame
+      className={cn(
+        "mx-auto flex w-full max-w-[84rem] flex-1 flex-col px-5 sm:px-8 lg:px-12",
+        className,
+      )}
+    >
       {children}
     </div>
   );
@@ -43,11 +55,16 @@ const DOCS_LINKS = [
 
 const githubUrl = `https://github.com/${gitConfig.user}`;
 
-const navLinkClassName =
-  "text-foreground px-3 py-2 text-[0.9375rem] whitespace-nowrap opacity-80 transition-opacity duration-150 ease-out hover:opacity-100 aria-[current=page]:opacity-100";
+/** A link in the menu that folds out under the bar on small screens. */
+const menuLinkClassName =
+  "text-foreground px-1 py-2 text-[0.9375rem] whitespace-nowrap opacity-80 transition-opacity duration-150 ease-out hover:opacity-100 aria-[current=page]:opacity-100";
+
+/** A link in the bar: a soft pill, filled a step darker on the current page. */
+const pillClassName =
+  "border-border bg-card text-foreground hover:bg-muted aria-[current=page]:bg-muted inline-flex h-9 items-center gap-1.5 rounded-full border px-4 text-[0.9375rem] whitespace-nowrap transition-colors duration-150 ease-out";
 
 const iconButtonClassName =
-  "text-muted-foreground hover:text-foreground hover:bg-muted inline-flex size-9 items-center justify-center rounded-lg transition-colors duration-150 ease-out";
+  "border-border bg-card text-foreground hover:bg-muted inline-flex size-9 shrink-0 items-center justify-center rounded-[0.625rem] border transition-colors duration-150 ease-out";
 
 /** The horoscope tools, grouped under one menu in the bar. */
 const HOROSCOPE_LINKS = [
@@ -79,7 +96,7 @@ function HoroscopeMenu() {
         delay={60}
         closeDelay={120}
         data-active={active ? "true" : undefined}
-        className={`${navLinkClassName} group inline-flex cursor-default items-center gap-1 outline-none data-[active=true]:opacity-100 data-popup-open:opacity-100 focus-visible:opacity-100`}
+        className={`${pillClassName} group cursor-default outline-none data-[active=true]:bg-muted data-popup-open:bg-muted focus-visible:ring-2 focus-visible:ring-(--focus-ring)`}
       >
         Horoscope
         <CaretDownIcon
@@ -89,8 +106,8 @@ function HoroscopeMenu() {
       </Menu.Trigger>
       <Menu.Portal>
         <Menu.Positioner
-          sideOffset={6}
-          align="start"
+          sideOffset={8}
+          align="end"
           className="z-50 outline-none"
         >
           <Menu.Popup className="bg-popover text-popover-foreground ring-foreground/5 dark:ring-foreground/10 flex w-72 origin-(--transform-origin) flex-col gap-0.5 rounded-xl p-1.5 shadow-lg ring-1 outline-none transition-[opacity,scale] duration-150 ease-out data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0">
@@ -117,7 +134,7 @@ function HoroscopeMenu() {
 
 /** Opens the docs search dialog the root provider already mounts. */
 function SearchButton() {
-  const { enabled, hotKey, setOpenSearch, dialogHandle } = useSearchContext();
+  const { enabled, setOpenSearch, dialogHandle } = useSearchContext();
   if (!enabled) {
     return null;
   }
@@ -128,41 +145,25 @@ function SearchButton() {
     document.querySelector<HTMLInputElement>("[data-fd-search-dialog-input]")?.focus({ preventScroll: true });
   };
   return (
-    <>
-      <Dialog.Trigger
-        handle={dialogHandle}
-        type="button"
-        onClick={openSearch}
-        className="border-border/70 bg-card/60 text-muted-foreground hover:text-foreground hidden h-9 w-56 items-center gap-2 rounded-lg border px-3 text-sm transition-colors duration-150 ease-out md:inline-flex lg:w-36 xl:w-72"
-      >
-        <MagnifyingGlassIcon aria-hidden="true" className="size-4" />
-        Search
-        {/* Dropped at lg, where the nav links leave the bar little room. */}
-        <span className="ms-auto inline-flex gap-0.5 lg:max-xl:hidden">
-          {hotKey.map((key, index) => (
-            <kbd
-              key={index}
-              className="bg-muted rounded-md px-1.5 font-mono text-xs leading-5"
-            >
-              {key.display}
-            </kbd>
-          ))}
-        </span>
-      </Dialog.Trigger>
-      <Dialog.Trigger
-        handle={dialogHandle}
-        type="button"
-        aria-label="Search docs"
-        onClick={openSearch}
-        className={`${iconButtonClassName} md:hidden`}
-      >
-        <MagnifyingGlassIcon aria-hidden="true" className="size-5" />
-      </Dialog.Trigger>
-    </>
+    <Dialog.Trigger
+      handle={dialogHandle}
+      type="button"
+      aria-label="Search docs"
+      onClick={(event) => {
+        // The trigger's own handler toggles the dialog, which would close
+        // what openSearch opens, so it is told to stand down.
+        event.preventBaseUIHandler();
+        openSearch();
+      }}
+      className={iconButtonClassName}
+    >
+      <MagnifyingGlassIcon aria-hidden="true" className="size-[1.125rem]" />
+    </Dialog.Trigger>
   );
 }
 
-function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
+/** Every destination, stacked, for the menu under the bar on small screens. */
+function MenuLinks({ onNavigate }: { onNavigate: () => void }) {
   return (
     <>
       {DOCS_LINKS.map((link) => (
@@ -171,74 +172,75 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
           to="/docs/$"
           params={{ _splat: link.page }}
           activeOptions={{ exact: link.page === "" }}
-          className={navLinkClassName}
+          className={menuLinkClassName}
           onClick={onNavigate}
         >
           {link.label}
         </Link>
       ))}
-      {onNavigate ? (
-        <div className="flex flex-col items-start">
-          <span className="text-muted-foreground px-3 pt-3 pb-1 text-xs font-medium tracking-[0.14em] uppercase">
-            Horoscope
-          </span>
-          {HOROSCOPE_LINKS.map((link) => (
-            <Link
-              key={link.to}
-              to={link.to}
-              className={navLinkClassName}
-              onClick={onNavigate}
-            >
-              {link.label}
-            </Link>
-          ))}
-        </div>
-      ) : (
-        <HoroscopeMenu />
-      )}
+      <span className="text-muted-foreground px-1 pt-3 pb-1 text-xs font-medium tracking-[0.14em] uppercase">
+        Horoscope
+      </span>
+      {HOROSCOPE_LINKS.map((link) => (
+        <Link
+          key={link.to}
+          to={link.to}
+          className={menuLinkClassName}
+          onClick={onNavigate}
+        >
+          {link.label}
+        </Link>
+      ))}
       <a
         href={changelogUrl}
         target="_blank"
         rel="noreferrer"
         aria-label={`Version ${libraryVersion} changelog`}
-        className={`${navLinkClassName} group inline-flex items-center gap-1 font-mono text-sm`}
+        className={`${menuLinkClassName} mt-3 inline-flex items-center gap-1 font-mono text-sm`}
         onClick={onNavigate}
       >
         v{libraryVersion}
-        <ArrowUpRightIcon
-          aria-hidden="true"
-          className="size-3.5 transition-[translate] duration-(--duration-fast) ease-(--ease-out) motion-safe:group-hover:translate-x-0.5 motion-safe:group-hover:-translate-y-0.5 motion-safe:group-focus-visible:translate-x-0.5 motion-safe:group-focus-visible:-translate-y-0.5"
-        />
+        <ArrowUpRightIcon aria-hidden="true" className="size-3.5" />
       </a>
     </>
   );
 }
 
 /**
- * Wordmark and section links on the left; search, GitHub and the theme
- * toggle on the right.
- * Below the large breakpoint the links fold into a menu under the bar.
+ * Docs links as pills on the left, the wordmark in the centre, and the
+ * horoscope menu, search, GitHub and the theme toggle on the right.
+ * Below the large breakpoint the wordmark moves left and the links fold into
+ * a menu under the bar.
  */
 export function SiteHeader() {
   const [menuOpen, setMenuOpen] = useState(false);
   return (
     <header>
-      <div
-        className={`flex w-full items-center justify-between gap-4 py-4 ${gutterClassName}`}
-      >
-        <div className="flex items-center gap-6">
-          <a
-            href="/"
-            aria-label="Ascendant home"
-            className="inline-flex shrink-0 items-center"
-          >
-            <BrandWordmark className="h-8" />
-          </a>
-          <nav aria-label="Primary" className="hidden items-center lg:flex">
-            <NavLinks />
-          </nav>
-        </div>
-        <div className="flex items-center gap-1.5">
+      <div className="flex w-full items-center justify-between gap-4 py-5 sm:py-6 lg:grid lg:grid-cols-[1fr_auto_1fr]">
+        <nav aria-label="Primary" className="hidden items-center gap-2 lg:flex">
+          {DOCS_LINKS.map((link) => (
+            <Link
+              key={link.label}
+              to="/docs/$"
+              params={{ _splat: link.page }}
+              activeOptions={{ exact: link.page === "" }}
+              className={pillClassName}
+            >
+              {link.label}
+            </Link>
+          ))}
+        </nav>
+        <a
+          href="/"
+          aria-label="Ascendant home"
+          className="inline-flex shrink-0 items-center"
+        >
+          <BrandWordmark className="h-8" />
+        </a>
+        <div className="flex items-center justify-end gap-2">
+          <div className="hidden lg:flex">
+            <HoroscopeMenu />
+          </div>
           <SearchButton />
           <a
             href={githubUrl}
@@ -247,15 +249,15 @@ export function SiteHeader() {
             aria-label="Ascendant on GitHub"
             className={iconButtonClassName}
           >
-            <GithubLight aria-hidden="true" className="size-5 dark:hidden" />
+            <GithubLight aria-hidden="true" className="size-[1.125rem] dark:hidden" />
             <GithubDark
               aria-hidden="true"
-              className="hidden size-5 dark:block"
+              className="hidden size-[1.125rem] dark:block"
             />
           </a>
           {/* Control radius to match the icon buttons; the items sit inside
               the 4px padding and 1px border, so they take what is left. */}
-          <ThemeSwitch className="rounded-lg *:rounded-[calc(var(--radius)-5px)]" />
+          <ThemeSwitch className="bg-card rounded-[0.625rem] *:rounded-[calc(var(--radius)-5px)]" />
           <button
             type="button"
             aria-label={menuOpen ? "Close menu" : "Open menu"}
@@ -276,62 +278,223 @@ export function SiteHeader() {
         <nav
           id="site-menu"
           aria-label="Menu"
-          className={`section-ticks flex flex-col items-start py-3 lg:hidden ${gutterClassName}`}
+          className="section-rule flex flex-col items-start py-3 lg:hidden"
         >
-          <NavLinks onNavigate={() => setMenuOpen(false)} />
+          <MenuLinks onNavigate={() => setMenuOpen(false)} />
         </nav>
       ) : null}
     </header>
   );
 }
 
-/** The landing page's hero title and lead, shared by the tool pages. */
-export const heroTitleClassName =
-  "text-foreground text-4xl font-medium tracking-tight text-balance sm:text-5xl lg:text-6xl";
-export const heroLeadClassName =
-  "text-muted-foreground mt-5 max-w-lg text-base leading-relaxed text-pretty sm:text-lg";
+/**
+ * How far the banner has opened, 0 to 1, written to `--expand` on the element
+ * as the page scrolls. It is fully open once the page has scrolled as far as
+ * the banner started from the top, so it meets the screen edges as it reaches
+ * the top of the screen. Under reduced motion it starts open and stays so.
+ */
+function useScrollExpand() {
+  const ref = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const element = ref.current;
+    if (!element) {
+      return;
+    }
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      element.style.setProperty("--expand", "1");
+      return;
+    }
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const start = element.getBoundingClientRect().top + window.scrollY;
+      const progress = Math.min(1, window.scrollY / Math.max(start, 160));
+      // Ease out, so the edges move most at the first touch of the scroll.
+      const eased = 1 - (1 - progress) ** 2;
+      element.style.setProperty("--expand", eased.toFixed(4));
+    };
+    const schedule = () => {
+      if (frame === 0) {
+        frame = requestAnimationFrame(update);
+      }
+    };
+    update();
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+    };
+  }, []);
+  return ref;
+}
 
-const footerLinkClassName =
-  "text-xs text-muted-foreground transition-colors duration-150 ease-out hover:text-foreground";
-
-function FooterDot() {
+/**
+ * The banner under the header: the animated horizon behind a centred serif
+ * title, a lead and the actions, which rise into place in turn. At the top of
+ * the page it sits inside the page column with rounded corners; scrolling
+ * opens it out to the full width of the screen (see `.hero-banner`). The
+ * gradient is the same scene in flat colour, shown until the canvas draws.
+ * Its text is white in both themes, since the scene does not change.
+ */
+export function HeroBanner({
+  id,
+  label,
+  title,
+  lead,
+  children,
+}: {
+  id?: string;
+  label: string;
+  title: string;
+  lead: ReactNode;
+  /** The actions under the lead. */
+  children: ReactNode;
+}) {
+  const ref = useScrollExpand();
   return (
-    <span aria-hidden="true" className="text-xs text-muted-foreground/60">
-      •
-    </span>
+    <section
+      ref={ref}
+      id={id}
+      aria-label={label}
+      className="hero-banner relative isolate flex min-h-[36rem] w-full flex-col items-center justify-center overflow-hidden bg-[linear-gradient(#8f8074_0%,#c8894f_40%,#35597c_44%,#1f3554_100%)] px-10 py-20 text-center text-white sm:min-h-[42rem] sm:px-16 lg:min-h-[46rem]"
+    >
+      <HorizonCanvas className="absolute inset-0 -z-10 size-full" />
+      <h1 className="banner-rise max-w-4xl font-serif text-[2.5rem] leading-[1.1] tracking-tight text-balance sm:text-6xl lg:text-7xl">
+        {title}
+      </h1>
+      <p className="banner-rise mt-10 max-w-xl text-lg leading-relaxed text-pretty sm:mt-14 sm:text-2xl sm:leading-snug">
+        {lead}
+      </p>
+      <div className="banner-rise mt-8 flex w-full flex-col items-center justify-center gap-3 sm:w-auto sm:flex-row">
+        {children}
+      </div>
+    </section>
   );
 }
 
-/** Copyright, About and Privacy, closing the landing page. */
+/** The serif statement that opens a page above its banner. */
+export function PageStatement({ children }: { children: ReactNode }) {
+  return (
+    <p className="text-foreground pt-4 pb-8 font-serif text-xl leading-snug text-pretty sm:pt-8 sm:pb-12 sm:text-2xl sm:leading-snug lg:text-3xl lg:leading-snug">
+      {children}
+    </p>
+  );
+}
+
+/** A soft panel that holds a hero's illustration, as a card beside the text. */
+export const mediaPanelClassName =
+  "reveal bg-card flex items-center justify-center rounded-[1.75rem] px-5 py-10 sm:px-10 sm:py-14";
+
+/** A closing band: a soft card with its title on the left and action on the right. */
+export function ClosingBand({
+  title,
+  description,
+  children,
+}: {
+  title: string;
+  description: ReactNode;
+  children: ReactNode;
+}) {
+  return (
+    <section className="reveal bg-card my-10 flex flex-col gap-8 rounded-[1.75rem] px-6 py-12 sm:my-16 sm:px-12 sm:py-16 lg:flex-row lg:items-center lg:justify-between">
+      <div>
+        <h2 className="text-foreground font-serif text-2xl leading-tight tracking-tight text-balance sm:text-3xl lg:text-4xl">
+          {title}
+        </h2>
+        <p className="text-muted-foreground mt-3 max-w-xl text-sm leading-relaxed text-pretty sm:text-base">
+          {description}
+        </p>
+      </div>
+      <div className="shrink-0">{children}</div>
+    </section>
+  );
+}
+
+const footerLinkClassName =
+  "text-sm text-muted-foreground transition-colors duration-150 ease-out hover:text-foreground";
+
+function FooterColumn({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <div className="flex flex-col items-start gap-3">
+      <h2 className="text-foreground text-sm font-medium">{title}</h2>
+      {children}
+    </div>
+  );
+}
+
+/** Wordmark and a line about the project, then link columns, then copyright. */
 export function SiteFooter() {
   return (
-    <footer
-      className={`section-ticks flex w-full justify-center py-8 ${gutterClassName}`}
-    >
-      <nav
-        aria-label="Footer"
-        className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1"
-      >
-        <span className="text-xs text-muted-foreground">© 2026 Laxman K R</span>
-        <FooterDot />
-        <Link to="/about" className={footerLinkClassName}>
-          About
-        </Link>
-        <FooterDot />
-        <Link to="/privacy" className={footerLinkClassName}>
-          Privacy
-        </Link>
-      </nav>
+    <footer className="section-rule w-full pt-12 pb-10 sm:pt-16">
+      <div className="grid gap-10 lg:grid-cols-12">
+        <div className="lg:col-span-5">
+          <BrandWordmark className="h-8" />
+          <p className="text-muted-foreground mt-4 text-sm leading-relaxed text-pretty">
+            Modern developer ecosystem for sidereal astrology
+          </p>
+        </div>
+        <nav
+          aria-label="Footer"
+          className="grid grid-cols-2 gap-8 sm:grid-cols-3 lg:col-span-7"
+        >
+          <FooterColumn title="Horoscope">
+            {HOROSCOPE_LINKS.map((link) => (
+              <Link key={link.to} to={link.to} className={footerLinkClassName}>
+                {link.label}
+              </Link>
+            ))}
+          </FooterColumn>
+          <FooterColumn title="Developers">
+            {DOCS_LINKS.map((link) => (
+              <Link
+                key={link.label}
+                to="/docs/$"
+                params={{ _splat: link.page }}
+                className={footerLinkClassName}
+              >
+                {link.label}
+              </Link>
+            ))}
+          </FooterColumn>
+          <FooterColumn title="Project">
+            <Link to="/about" className={footerLinkClassName}>
+              About
+            </Link>
+            <Link to="/privacy" className={footerLinkClassName}>
+              Privacy
+            </Link>
+            <a href={githubUrl} target="_blank" rel="noreferrer" className={footerLinkClassName}>
+              GitHub
+            </a>
+            <a href={changelogUrl} target="_blank" rel="noreferrer" className={footerLinkClassName}>
+              Changelog
+            </a>
+          </FooterColumn>
+        </nav>
+      </div>
+      <p className="text-muted-foreground mt-12 text-xs sm:mt-16">
+        © 2026{" "}
+        <a
+          href="https://thaletto.vercel.app"
+          target="_blank"
+          rel="noreferrer"
+          className="hover:text-foreground underline-offset-4 transition-colors duration-150 ease-out hover:underline"
+        >
+          Laxman K R
+        </a>
+      </p>
     </footer>
   );
 }
 
-/** A closing ticked rule under the last band, for pages without the footer. */
+/** Closing space under the last band, for pages without the footer. */
 export function SiteFrameEnd() {
-  return <div aria-hidden="true" className="section-ticks pb-6 sm:pb-10" />;
+  return <div aria-hidden="true" className="pb-6 sm:pb-10" />;
 }
 
-/** A band's centred title and lead, as on the landing page. `info` sits beside the title. */
+/** A band's title and lead, set large on the left. `info` sits beside the title. */
 export function SectionHeading({
   id,
   title,
@@ -344,13 +507,13 @@ export function SectionHeading({
   info?: ReactNode;
 }) {
   return (
-    <div className="mx-auto flex max-w-2xl flex-col items-center text-center">
+    <div className="flex max-w-2xl flex-col">
       <h2
         id={id}
-        className="text-foreground text-2xl font-medium tracking-tight text-balance sm:text-3xl"
+        className="text-foreground font-serif text-2xl leading-tight tracking-tight text-balance sm:text-3xl"
       >
         {title}
-        {info ? <span className="ms-1.5 inline-flex align-middle">{info}</span> : null}
+        {info ? <span className="ms-2 inline-flex align-middle">{info}</span> : null}
       </h2>
       {subtitle ? (
         <p className="text-muted-foreground mt-3 text-sm leading-relaxed text-pretty sm:text-base">
