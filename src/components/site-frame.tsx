@@ -387,19 +387,25 @@ export function PageStatement({ children }: { children: ReactNode }) {
 export const mediaPanelClassName =
   "reveal bg-card flex items-center justify-center rounded-[1.75rem] px-5 py-10 sm:px-10 sm:py-14";
 
-/** A closing band: a soft card with its title on the left and action on the right. */
+/**
+ * A closing band: a soft card with its title on the left and action on the
+ * right. An illustration, when given, sits between them on wide screens and
+ * under the text on narrow ones.
+ */
 export function ClosingBand({
   title,
   description,
+  art,
   children,
 }: {
   title: string;
   description: ReactNode;
+  art?: ReactNode;
   children: ReactNode;
 }) {
   return (
     <section className="reveal bg-card my-10 flex flex-col gap-8 rounded-[1.75rem] px-6 py-12 sm:my-16 sm:px-12 sm:py-16 lg:flex-row lg:items-center lg:justify-between">
-      <div>
+      <div className="min-w-0 lg:flex-1">
         <h2 className="text-foreground font-serif text-2xl leading-tight tracking-tight text-balance sm:text-3xl lg:text-4xl">
           {title}
         </h2>
@@ -407,6 +413,7 @@ export function ClosingBand({
           {description}
         </p>
       </div>
+      {art ? <div className="w-full max-w-sm shrink-0 lg:w-60 xl:w-72">{art}</div> : null}
       <div className="shrink-0">{children}</div>
     </section>
   );
