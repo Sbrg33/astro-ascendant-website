@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { createFileRoute, createLink, Link } from "@tanstack/react-router";
 import { ArrowRightIcon } from "@phosphor-icons/react";
-import { OrreryHero } from "../components/orrery-hero";
+import { StickerCollage, type Sticker } from "../components/sticker-collage";
 import { ExpandingArrowButton } from "../components/motion/expanding-arrow-button";
 import { ButtonLink } from "../components/motion/button/base";
 import { HeroConversation } from "../components/chart/hero-conversation";
@@ -87,6 +87,29 @@ const DOCS_PAGES = [
   },
 ] as const;
 
+/** One sticker per thing the chart page calculates, beside the feature list. */
+const FEATURE_STICKERS: Sticker[] = [
+  { label: "Navamsha", note: "D9", shape: "circle", tone: "dusk", x: 26, y: 20, rotate: -8, size: 35 },
+  { label: "Vimshottari", note: "120 years", shape: "burst", tone: "gold", x: 72, y: 22, rotate: 10, size: 35 },
+  { label: "KP sub lord", note: "Ve / Sa / Me", shape: "ticket", tone: "paper", x: 30, y: 52, rotate: 4, size: 35 },
+  { label: "Ashtakavarga", note: "337 bindus", shape: "torn", tone: "sage", x: 72, y: 53, rotate: -6, size: 35 },
+  { label: "Chara dasha", note: "Jaimini", shape: "pill", tone: "oxblood", x: 28, y: 83, rotate: -3, size: 35 },
+  { label: "Arudha", note: "AL", shape: "star", tone: "amber", x: 72, y: 84, rotate: 14, size: 35 },
+];
+
+const DEVELOPER_STICKERS: Sticker[] = [
+  { label: "astro-ascendant", note: "npm", shape: "torn", tone: "paper", x: 34, y: 28, rotate: -5, size: 54, mono: true },
+  { label: "Effect", note: "first", shape: "circle", tone: "dusk", x: 78, y: 24, rotate: 9, size: 36 },
+  { label: "TypeScript", note: "typed end to end", shape: "ticket", tone: "gold", x: 64, y: 70, rotate: 4, size: 50 },
+  { label: "Open source", note: "AGPL-3.0", shape: "burst", tone: "sage", x: 22, y: 72, rotate: -12, size: 40 },
+];
+
+const CLOSING_STICKERS: Sticker[] = [
+  { label: "Free", shape: "burst", tone: "amber", x: 18, y: 50, rotate: -10, size: 36 },
+  { label: "No sign-up", shape: "pill", tone: "oxblood", x: 63, y: 24, rotate: 5, size: 56 },
+  { label: "Save as PDF", note: "yours to keep", shape: "ticket", tone: "paper", x: 64, y: 75, rotate: -4, size: 60 },
+];
+
 const rowClassName =
   "grid gap-x-8 gap-y-1.5 py-6 sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] sm:items-baseline sm:py-7";
 const rowTitleClassName = "text-foreground text-lg font-medium sm:text-xl";
@@ -100,16 +123,20 @@ const rowTextClassName =
 function SplitSection({
   title,
   subtitle,
+  art,
   children,
 }: {
   title: string;
   subtitle: string;
+  /** An illustration under the heading. */
+  art?: ReactNode;
   children: ReactNode;
 }) {
   return (
     <section className="reveal section-rule grid gap-x-12 gap-y-10 py-16 sm:py-24 lg:grid-cols-12">
       <div className="lg:col-span-4">
         <SectionHeading title={title} subtitle={subtitle} />
+        {art ? <div className="mt-10 max-w-sm">{art}</div> : null}
       </div>
       <div className="lg:col-span-8">{children}</div>
     </section>
@@ -143,16 +170,20 @@ function LandingPage() {
       </HeroBanner>
 
       <SiteFrame>
-        <section className="grid items-center gap-x-12 gap-y-12 py-16 sm:py-24 lg:grid-cols-2">
-          <div className={mediaPanelClassName}>
-            <OrreryHero />
-          </div>
-          <div className="reveal">
+        {/* Stacked, the stickers sit between the heading and the list; side by
+            side, they span the left column beside both. */}
+        <section className="grid gap-x-12 gap-y-8 py-16 sm:py-24 lg:grid-cols-2 lg:grid-rows-[1fr_auto_auto_1fr] lg:gap-y-0">
+          <div className="reveal lg:col-start-2 lg:row-start-2">
             <SectionHeading
               title="What you get"
               subtitle="The charts, timelines, and scores astrologers read, calculated from your birth date, time, and place."
             />
-            <ul className="divide-border border-border mt-8 divide-y border-t">
+          </div>
+          <div className={`${mediaPanelClassName} lg:col-start-1 lg:row-span-4 lg:row-start-1 lg:self-center`}>
+            <StickerCollage stickers={FEATURE_STICKERS} className="aspect-[1.1] w-full max-w-lg" />
+          </div>
+          <div className="reveal lg:col-start-2 lg:row-start-3 lg:mt-8">
+            <ul className="divide-border border-border divide-y border-t">
               {FEATURES.map((feature) => (
                 <li key={feature.title} className="py-5">
                   <h3 className={rowTitleClassName}>{feature.title}</h3>
@@ -189,6 +220,7 @@ function LandingPage() {
         <SplitSection
           title="For developers"
           subtitle="Ascendant is also an open-source, Effect-first TypeScript library for sidereal astrology."
+          art={<StickerCollage stickers={DEVELOPER_STICKERS} className="aspect-[1.5] w-full" />}
         >
           <ul className="divide-border -my-6 divide-y sm:-my-7">
             {DOCS_PAGES.map((doc) => (
@@ -213,6 +245,7 @@ function LandingPage() {
         <ClosingBand
           title="Create your horoscope today"
           description="Enter a birth date, time, and place. It is free, with nothing to install."
+          art={<StickerCollage stickers={CLOSING_STICKERS} className="aspect-[1.3] w-full" />}
         >
           <ArrowLink to="/chart" className="w-full sm:w-auto">
             Create horoscope
