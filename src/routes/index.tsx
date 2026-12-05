@@ -161,7 +161,7 @@ function LandingPage() {
       <HeroBanner
         label="Ascendant horoscope calculator"
         title="Understand your horoscope."
-        lead="Enter a birth date, time, and place. It is free, with nothing to install."
+        lead="Wondering what's ahead in your life? Your birth chart maps the years to come. See it for free."
       >
         <ArrowLink to="/chart" className="w-full sm:w-auto">Create horoscope</ArrowLink>
         <BaseLink to="/docs/$" params={{ _splat: "" }} variant="secondary" size="lg" className="w-full sm:w-auto">
@@ -175,7 +175,7 @@ function LandingPage() {
         <section className="grid gap-x-12 gap-y-8 py-16 sm:py-24 lg:grid-cols-2 lg:grid-rows-[1fr_auto_auto_1fr] lg:gap-y-0">
           <div className="reveal lg:col-start-2 lg:row-start-2">
             <SectionHeading
-              title="What you get"
+              title="More than your sun sign"
               subtitle="The charts, timelines, and scores astrologers read, calculated from your birth date, time, and place."
             />
           </div>
@@ -244,7 +244,7 @@ function LandingPage() {
 
         <ClosingBand
           title="Create your horoscope today"
-          description="Enter a birth date, time, and place. It is free, with nothing to install."
+          description="All it takes is your birth date, time, and place. No account, no cost, and a PDF of your chart to keep."
           art={<StickerCollage stickers={CLOSING_STICKERS} className="aspect-[1.3] w-full" />}
         >
           <ArrowLink to="/chart" className="w-full sm:w-auto">
