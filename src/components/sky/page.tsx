@@ -12,6 +12,7 @@ import { Chart } from "@/components/chart";
 import {
   KpiStrip,
   MetaFact,
+  reportTitleClassName,
   type SummaryItem,
 } from "@/components/chart/page";
 import { ChartCalculating, ChartFailure } from "@/components/chart/results";
@@ -428,17 +429,39 @@ function SkyContent() {
 
   return (
     <>
-      <section
-        aria-label={TITLE}
-        className="section-rule"
-      >
-        <div
-          className="flex flex-col items-center justify-center py-8 text-center sm:py-12 md:items-start md:text-left"
-        >
-          <h1 className="text-foreground max-w-xl text-2xl font-medium tracking-tight text-balance sm:text-4xl">
-            {TITLE}
-          </h1>
-          <dl className="mt-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 sm:gap-x-6 sm:gap-y-2 md:justify-start">
+      <section aria-label={TITLE}>
+        <div className="w-full pt-6 pb-2 sm:pt-10 sm:pb-4">
+          <div className="flex items-start justify-between gap-3">
+            <h1 className={`min-w-0 ${reportTitleClassName}`}>{TITLE}</h1>
+            <div className="flex shrink-0 items-center gap-2">
+              <Button
+                type="button"
+                variant="secondary"
+                aria-label="Change place"
+                className="max-sm:size-9 max-sm:px-0!"
+                disabled={loading}
+                onClick={() => {
+                  setLocationError("");
+                  setEditorOpen(true);
+                }}
+              >
+                <MapPinIcon aria-hidden="true" />
+                <span className="hidden sm:inline">Change place</span>
+              </Button>
+              <Button
+                type="button"
+                variant="secondary"
+                aria-label="Refresh"
+                className="max-sm:size-9 max-sm:px-0!"
+                disabled={loading || status === "calculating"}
+                onClick={() => void cast(place).catch(() => {})}
+              >
+                <ArrowClockwiseIcon aria-hidden="true" />
+                <span className="hidden sm:inline">Refresh</span>
+              </Button>
+            </div>
+          </div>
+          <dl className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 sm:mt-5 sm:gap-x-6 sm:gap-y-2">
             <MetaFact
               icon={CalendarBlankIcon}
               label="Date"
@@ -456,46 +479,17 @@ function SkyContent() {
               value={placeLabel}
               hint={locating ? "Finding your location…" : undefined}
               title={shown !== placeLabel ? shown : undefined}
-              className="max-sm:basis-full max-sm:justify-center"
+              className="max-sm:basis-full"
             />
           </dl>
-          <div className="mt-5 flex w-full items-center gap-2 sm:w-auto">
-            <Button
-              type="button"
-              className="flex-1 sm:flex-none"
-              disabled={loading}
-              onClick={() => {
-                setLocationError("");
-                setEditorOpen(true);
-              }}
-            >
-              <MapPinIcon aria-hidden="true" />
-              Change place
-            </Button>
-            <Button
-              type="button"
-              variant="secondary"
-              className="flex-1 sm:flex-none"
-              disabled={loading || status === "calculating"}
-              onClick={() => void cast(place).catch(() => {})}
-            >
-              <ArrowClockwiseIcon aria-hidden="true" />
-              Refresh
-            </Button>
-          </div>
+          {result ? (
+            <KpiStrip items={skySummary(result)} className="mt-6 sm:mt-8" />
+          ) : null}
         </div>
       </section>
 
-      {result ? (
-        <section aria-label="Headline positions" className="section-rule">
-          <div className="w-full py-6 sm:py-10">
-            <KpiStrip items={skySummary(result)} />
-          </div>
-        </section>
-      ) : null}
-
-      <main id="content" className="section-rule w-full flex-1">
-        <div className="w-full pt-4 pb-4 sm:py-10">
+      <main id="content" className="w-full flex-1">
+        <div className="w-full py-6 sm:py-10">
           <SkyResults onChangePlace={() => setEditorOpen(true)} />
         </div>
       </main>
