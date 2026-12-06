@@ -1,10 +1,14 @@
 import { describe, expect, test } from "bun:test";
 import { castChart, TEST_BIRTHS } from "@/server/test-charts";
+import { ALL_DIVISIONS } from "./chart";
 import {
   buildDivisionView,
+  divisionTitle,
   isNorthIndianKendra,
   NORTH_INDIAN_HOUSE_CENTERS,
   northIndianHouses,
+  VARGAS,
+  vargaCaption,
 } from "./chart-view";
 import { SIGNS } from "./zodiac";
 
@@ -42,4 +46,18 @@ describe("North Indian chart", () => {
       }
     }
   }, 60_000);
+});
+
+describe("vargas", () => {
+  test("names every division the server calculates, in the same order", () => {
+    expect(VARGAS.map((varga) => varga.division)).toEqual([...ALL_DIVISIONS]);
+    expect(divisionTitle(10)).toBe("Dashamsha");
+    expect(divisionTitle(60)).toBe("Shashtiamsha");
+    expect(divisionTitle(5)).toBe("D5");
+  });
+
+  test("warns about birth-time accuracy only on the fine vargas", () => {
+    const warned = VARGAS.filter((varga) => vargaCaption(varga).includes("accurate to the minute"));
+    expect(warned.map((varga) => varga.division)).toEqual([20, 24, 27, 30, 40, 45, 60]);
+  });
 });

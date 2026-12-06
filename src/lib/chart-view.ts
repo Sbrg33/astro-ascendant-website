@@ -180,14 +180,47 @@ export function northIndianHouses(view: DivisionView): NorthIndianHouse[] {
   });
 }
 
-function divisionTitle(division: number): string {
-  if (division === 1) {
-    return "Rashi";
-  }
-  if (division === 9) {
-    return "Navamsha";
-  }
-  return `D${division}`;
+/**
+ * The sixteen Parashari vargas the server calculates, with what each is
+ * traditionally read for. `fine` marks the charts whose lagna changes sign
+ * within minutes, so they need a birth time accurate to the minute.
+ */
+export const VARGAS = [
+  { division: 1, name: "Rashi", reading: "The sky at your birth: where each planet sat and which sign was rising." },
+  { division: 2, name: "Hora", reading: "Read for wealth and resources." },
+  { division: 3, name: "Drekkana", reading: "Read for siblings, courage and initiative." },
+  { division: 4, name: "Chaturthamsha", reading: "Read for home, property and fixed assets." },
+  { division: 7, name: "Saptamsha", reading: "Read for children and creativity." },
+  { division: 9, name: "Navamsha", reading: "Read for marriage and for a planet's true strength." },
+  { division: 10, name: "Dashamsha", reading: "Read for career, status and public life." },
+  { division: 12, name: "Dwadashamsha", reading: "Read for parents and ancestry." },
+  { division: 16, name: "Shodashamsha", reading: "Read for vehicles, comforts and happiness." },
+  { division: 20, name: "Vimshamsha", reading: "Read for spiritual practice and devotion.", fine: true },
+  { division: 24, name: "Chaturvimshamsha", reading: "Read for learning and education.", fine: true },
+  { division: 27, name: "Bhamsha", reading: "Read for strengths and weaknesses.", fine: true },
+  { division: 30, name: "Trimshamsha", reading: "Read for misfortune, illness and hidden difficulties.", fine: true },
+  { division: 40, name: "Khavedamsha", reading: "Read for good and bad effects inherited through the mother's line.", fine: true },
+  { division: 45, name: "Akshavedamsha", reading: "Read for character and effects through the father's line.", fine: true },
+  { division: 60, name: "Shashtiamsha", reading: "Read for past karma; it refines every other chart.", fine: true },
+] as const satisfies readonly {
+  division: number;
+  name: string;
+  reading: string;
+  fine?: boolean;
+}[];
+
+export type Varga = (typeof VARGAS)[number];
+
+/** The varga's name, e.g. "Dashamsha", or "D<n>" for a division not listed. */
+export function divisionTitle(division: number): string {
+  return VARGAS.find((varga) => varga.division === division)?.name ?? `D${division}`;
+}
+
+/** What the varga is read for, with a birth-time warning on the fine ones. */
+export function vargaCaption(varga: Varga): string {
+  return "fine" in varga && varga.fine
+    ? `${varga.reading} Its lagna changes sign within minutes, so it needs a birth time accurate to the minute.`
+    : varga.reading;
 }
 
 function describeDivisionCell(cell: DivisionCell): string {

@@ -6,6 +6,8 @@ import {
   SOUTH_INDIAN_GRID_TEMPLATE,
   type DivisionOccupant,
   type DivisionView,
+  VARGAS,
+  vargaCaption,
 } from "@/lib/chart-view";
 import { CHART_STYLES, useChartStyle } from "@/lib/chart-style";
 import { useChartSession } from "@/components/chart/session";
@@ -21,6 +23,7 @@ import { cn } from "@/lib/utils";
 import { formatLongitude, starAt } from "@/lib/zodiac";
 import { SubsectionTitle } from "@/components/subsection-title";
 import { Switcher } from "@/components/chart/switcher";
+import { InfoTip } from "@/components/info-tip";
 
 function Root({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -515,28 +518,60 @@ export function ChartSignHouseCharts({
   );
 }
 
+/** The two pills; every other varga is in the "More vargas" menu. */
+const MAIN_VARGAS = new Set<number>([1, 9]);
+
 /**
- * The report's birth charts: Rashi or Navamsha, one at a time, with the chart
- * on the left and its planets on the right, so the pair fits one screen.
+ * The report's birth charts: Rashi or Navamsha from the pills, or any of
+ * the other fourteen vargas from the menu, one at a time, with the chart on
+ * the left and its planets on the right, so the pair fits one screen.
  */
 export function ChartSignHouseSwitcher() {
-  const [division, setDivision] = useState<"1" | "9">("1");
-  const entry = DIVISIONS.find((item) => String(item.division) === division)!;
+  const [division, setDivision] = useState<number>(1);
+  const varga = VARGAS.find((item) => item.division === division) ?? VARGAS[0];
+  const inMenu = !MAIN_VARGAS.has(varga.division);
   return (
     <div>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <Switcher
-          label="Divisional chart"
-          panelId="charts-panel"
-          value={division}
-          onChange={setDivision}
-          options={DIVISIONS.map((item) => ({
-            value: String(item.division) as "1" | "9",
-            label: item.name,
-            hint: item.code,
-          }))}
-          info={BIRTH_CAPTIONS[entry.caption]}
-        />
+        <div className="flex flex-wrap items-center gap-2">
+          <Switcher
+            label="Divisional chart"
+            panelId="charts-panel"
+            value={String(varga.division)}
+            onChange={(value) => setDivision(Number(value))}
+            options={VARGAS.filter((item) => MAIN_VARGAS.has(item.division)).map(
+              (item) => ({
+                value: String(item.division),
+                label: item.name,
+                hint: `D${item.division}`,
+              }),
+            )}
+          />
+          <select
+            aria-label="More divisional charts"
+            aria-controls="charts-panel"
+            value={inMenu ? String(varga.division) : ""}
+            onChange={(event) => setDivision(Number(event.target.value))}
+            className={cn(
+              "bg-card h-9 rounded-full border px-4 text-sm font-medium transition-colors duration-150 ease-out",
+              inMenu
+                ? "border-foreground text-foreground"
+                : "border-border text-muted-foreground hover:text-foreground",
+            )}
+          >
+            <option value="" disabled>
+              More vargas
+            </option>
+            {VARGAS.filter((item) => !MAIN_VARGAS.has(item.division)).map(
+              (item) => (
+                <option key={item.division} value={String(item.division)}>
+                  {`D${item.division} · ${item.name}`}
+                </option>
+              ),
+            )}
+          </select>
+          <InfoTip label={varga.name}>{vargaCaption(varga)}</InfoTip>
+        </div>
         <ChartStyleSwitch />
       </div>
       <div
@@ -544,8 +579,8 @@ export function ChartSignHouseSwitcher() {
         role="tabpanel"
         className="mt-6 grid items-start gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-12"
       >
-        <SignHouseChart division={entry.division} />
-        <DivisionTable division={entry.division} />
+        <SignHouseChart division={varga.division} />
+        <DivisionTable division={varga.division} />
       </div>
     </div>
   );
