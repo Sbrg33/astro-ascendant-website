@@ -1,12 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Chart } from "@/components/chart";
 import { ChartPage } from "@/components/chart/page";
+import { siteName } from "@/lib/shared";
 
 export const Route = createFileRoute("/chart")({
   component: ChartRoute,
   head: () => ({
     meta: [
-      { title: "Ascendant - Calculate Horoscope" },
+      { title: `${siteName} - Calculate Horoscope` },
       {
         name: "description",
         content:
@@ -14,7 +15,7 @@ export const Route = createFileRoute("/chart")({
       },
       {
         property: "og:title",
-        content: "Ascendant - Calculate Horoscope",
+        content: `${siteName} - Calculate Horoscope`,
       },
       {
         property: "og:description",

@@ -12,7 +12,7 @@ import {
   ViewOptionsPopover,
 } from "fumadocs-ui/layouts/docs/page";
 import { baseOptions } from "@/lib/layout.shared";
-import { gitConfig, skillsGitConfig } from "@/lib/shared";
+import { gitConfig, siteName, skillsGitConfig } from "@/lib/shared";
 import { useFumadocsLoader } from "fumadocs-core/source/client";
 import { Suspense } from "react";
 import { useMDXComponents } from "@/components/mdx";
@@ -35,10 +35,10 @@ export const Route = createFileRoute("/docs/$")({
 
     return {
       meta: [
-        title ? { title: `Ascendant - ${title}` } : undefined,
+        title ? { title: `${siteName} - ${title}` } : undefined,
         description ? { name: "description", content: description } : undefined,
         title
-          ? { property: "og:title", content: `Ascendant - ${title}` }
+          ? { property: "og:title", content: `${siteName} - ${title}` }
           : undefined,
         description
           ? { property: "og:description", content: description }
