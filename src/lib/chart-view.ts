@@ -1,6 +1,6 @@
 import type { ChartDashaPeriod, ChartDivision } from "./chart";
 import { findCurrentPeriodIndex } from "./dasha-time";
-import { bodyShortName, formatLongitude, signShortName } from "./zodiac";
+import { bodyShortName, formatLongitude, SIGNS, signShortName } from "./zodiac";
 
 /** Fixed South Indian rasi boxes, clockwise from Pisces at top-left. */
 const SOUTH_INDIAN_LAYOUT = [
@@ -123,6 +123,61 @@ export function buildDivisionView({
     cells,
     label: describeDivisionView({ title, lagnaSign, lagnaDegree, cells }),
   };
+}
+
+/**
+ * North Indian chart: the twelve houses stay in place (house 1 in the top
+ * diamond, then counter-clockwise) and the signs turn with the lagna. Each
+ * entry is a house's label centre as fractions of the square's side.
+ * Geometry from the VedaCore pyjhora web chart (web/components/ChartSvg.tsx).
+ */
+export const NORTH_INDIAN_HOUSE_CENTERS: Readonly<
+  Record<number, readonly [x: number, y: number]>
+> = {
+  1: [0.5, 0.27],
+  2: [0.25, 0.13],
+  3: [0.13, 0.27],
+  4: [0.27, 0.5],
+  5: [0.13, 0.73],
+  6: [0.25, 0.88],
+  7: [0.5, 0.73],
+  8: [0.75, 0.88],
+  9: [0.88, 0.73],
+  10: [0.73, 0.5],
+  11: [0.88, 0.27],
+  12: [0.75, 0.13],
+};
+
+/** Houses 1, 4, 7 and 10 are the large central diamonds; the rest are corner triangles. */
+export function isNorthIndianKendra(house: number): boolean {
+  return house % 3 === 1;
+}
+
+export interface NorthIndianHouse {
+  house: number;
+  /** 1 for Aries through 12 for Pisces, the number a North Indian chart prints. */
+  signNumber: number;
+  cell: DivisionCell;
+  /** Label centre as fractions of the chart's side. */
+  x: number;
+  y: number;
+}
+
+/**
+ * The same cells in North Indian order, house 1 first. Houses count whole
+ * signs from the lagna sign, so every division gets all twelve.
+ */
+export function northIndianHouses(view: DivisionView): NorthIndianHouse[] {
+  const lagnaIndex = (SIGNS as readonly string[]).indexOf(view.lagnaSign);
+  const start = lagnaIndex === -1 ? 0 : lagnaIndex;
+  return Array.from({ length: 12 }, (_, offset) => {
+    const house = offset + 1;
+    const signIndex = (start + offset) % 12;
+    const sign = SIGNS[signIndex];
+    const cell = view.cells.find((entry) => entry.sign === sign)!;
+    const [x, y] = NORTH_INDIAN_HOUSE_CENTERS[house];
+    return { house, signNumber: signIndex + 1, cell, x, y };
+  });
 }
 
 function divisionTitle(division: number): string {

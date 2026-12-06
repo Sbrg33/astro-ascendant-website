@@ -1,9 +1,13 @@
 import { useState, type ReactNode } from "react";
 import {
   buildDivisionView,
+  isNorthIndianKendra,
+  northIndianHouses,
   SOUTH_INDIAN_GRID_TEMPLATE,
   type DivisionOccupant,
+  type DivisionView,
 } from "@/lib/chart-view";
+import { CHART_STYLES, useChartStyle } from "@/lib/chart-style";
 import { useChartSession } from "@/components/chart/session";
 import {
   Table,
@@ -146,6 +150,7 @@ function SignHouseChart({ division }: { division: number }) {
   const {
     state: { result },
   } = useChartSession();
+  const [style] = useChartStyle();
 
   if (!result) {
     return null;
@@ -161,6 +166,10 @@ function SignHouseChart({ division }: { division: number }) {
     lagna: result.lagna,
     division: divisionData,
   });
+
+  if (style === "north") {
+    return <NorthIndianChart view={chart} />;
+  }
 
   return (
     <SouthIndianChart label={chart.label}>
@@ -187,6 +196,157 @@ function SignHouseChart({ division }: { division: number }) {
       ))}
       <SouthIndianChart.Center title={chart.title} />
     </SouthIndianChart>
+  );
+}
+
+/** Most occupants a house shows with degrees before it lists names only. */
+function fitsDegrees(house: number, count: number): boolean {
+  return count <= (isNorthIndianKendra(house) ? 4 : 3);
+}
+
+/**
+ * North Indian chart: houses fixed, house 1 in the top diamond, each house
+ * labelled with its sign number (1 Aries … 12 Pisces). Lines are drawn in
+ * SVG; labels are HTML so they use the site's type.
+ */
+function NorthIndianChart({ view }: { view: DivisionView }) {
+  const houses = northIndianHouses(view);
+  return (
+    <figure className="flex flex-col gap-4">
+      <div
+        role="img"
+        aria-label={view.label.replace(
+          "South Indian chart",
+          "North Indian chart",
+        )}
+        className="bg-background relative mx-auto aspect-square w-full max-w-xl overflow-hidden border border-foreground/40"
+      >
+        <svg
+          viewBox="0 0 100 100"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+          className="text-foreground/40 absolute inset-0 size-full"
+        >
+          <polygon points="50,0 75,25 50,50 25,25" fill="var(--accent)" />
+          <g
+            fill="none"
+            stroke="currentColor"
+            strokeWidth={1}
+            vectorEffect="non-scaling-stroke"
+          >
+            <line
+              x1={0}
+              y1={0}
+              x2={100}
+              y2={100}
+              vectorEffect="non-scaling-stroke"
+            />
+            <line
+              x1={100}
+              y1={0}
+              x2={0}
+              y2={100}
+              vectorEffect="non-scaling-stroke"
+            />
+            <polygon
+              points="50,0 100,50 50,100 0,50"
+              vectorEffect="non-scaling-stroke"
+            />
+          </g>
+        </svg>
+        {houses.map(({ house, signNumber, cell, x, y }) => {
+          const withDegrees = fitsDegrees(house, cell.occupants.length);
+          return (
+            <div
+              key={house}
+              className={cn(
+                "absolute flex -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-0.5 text-center",
+                isNorthIndianKendra(house) ? "w-[30%]" : "w-[22%]",
+              )}
+              style={{ left: `${x * 100}%`, top: `${y * 100}%` }}
+            >
+              <span
+                className={cn(
+                  "font-mono text-[10px] tabular-nums",
+                  house === 1 ? "text-foreground" : "text-muted-foreground",
+                )}
+              >
+                {signNumber}
+              </span>
+              {withDegrees ? (
+                <ul className="flex flex-col items-center font-mono text-[10px] leading-tight sm:text-xs">
+                  {cell.occupants.map((occupant) => (
+                    <li
+                      key={`${occupant.body}-${occupant.degree}`}
+                      className={cn(
+                        "whitespace-nowrap",
+                        occupant.isLagna && "font-medium",
+                      )}
+                    >
+                      {occupant.short}
+                      {occupant.retrograde ? (
+                        <span className="text-muted-foreground"> r</span>
+                      ) : null}
+                      <span className="text-muted-foreground hidden tabular-nums sm:inline">
+                        {" "}
+                        {occupant.degree}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="font-mono text-[10px] leading-tight sm:text-xs">
+                  {cell.occupants.map((occupant, index) => (
+                    <span
+                      key={`${occupant.body}-${occupant.degree}`}
+                      className={cn(occupant.isLagna && "font-medium")}
+                    >
+                      {index > 0 ? " " : ""}
+                      {occupant.short}
+                      {occupant.retrograde ? (
+                        <span className="text-muted-foreground">r</span>
+                      ) : null}
+                    </span>
+                  ))}
+                </p>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </figure>
+  );
+}
+
+/** South or North Indian drawing for every chart on the page and the PDF. */
+export function ChartStyleSwitch() {
+  const [style, setStyle] = useChartStyle();
+  return (
+    <div
+      role="group"
+      aria-label="Chart style"
+      className="border-border bg-card inline-flex rounded-full border p-0.5"
+    >
+      {CHART_STYLES.map((option) => {
+        const active = option.value === style;
+        return (
+          <button
+            key={option.value}
+            type="button"
+            aria-pressed={active}
+            onClick={() => setStyle(option.value)}
+            className={cn(
+              "h-8 rounded-full px-3 text-xs font-medium whitespace-nowrap transition-colors duration-150 ease-out",
+              active
+                ? "bg-foreground text-background"
+                : "text-muted-foreground hover:text-foreground",
+            )}
+          >
+            {option.label}
+          </button>
+        );
+      })}
+    </div>
   );
 }
 
@@ -322,30 +482,35 @@ export function ChartSignHouseCharts({
   captions?: { d1: string; d9: string } | null;
 } = {}) {
   return (
-    <div className="grid items-start gap-14 lg:grid-cols-2 lg:gap-x-8 lg:gap-y-4">
-      {DIVISIONS.map((entry) => (
-        // On desktop each column is a subgrid of three shared rows (caption,
-        // chart, table), so both charts start level whatever the caption length.
-        <section
-          key={entry.division}
-          className="flex min-w-0 flex-col gap-4 lg:row-span-3 lg:grid lg:grid-rows-subgrid"
-        >
-          <SubsectionTitle
-            label={entry.name}
-            info={captions?.[entry.caption]}
-            title={
-              <>
-                {entry.name}{" "}
-                <span className="text-muted-foreground font-mono text-sm font-normal">
-                  {entry.code}
-                </span>
-              </>
-            }
-          />
-          <SignHouseChart division={entry.division} />
-          <DivisionTable division={entry.division} />
-        </section>
-      ))}
+    <div className="flex flex-col gap-6">
+      <div className="flex justify-end">
+        <ChartStyleSwitch />
+      </div>
+      <div className="grid items-start gap-14 lg:grid-cols-2 lg:gap-x-8 lg:gap-y-4">
+        {DIVISIONS.map((entry) => (
+          // On desktop each column is a subgrid of three shared rows (caption,
+          // chart, table), so both charts start level whatever the caption length.
+          <section
+            key={entry.division}
+            className="flex min-w-0 flex-col gap-4 lg:row-span-3 lg:grid lg:grid-rows-subgrid"
+          >
+            <SubsectionTitle
+              label={entry.name}
+              info={captions?.[entry.caption]}
+              title={
+                <>
+                  {entry.name}{" "}
+                  <span className="text-muted-foreground font-mono text-sm font-normal">
+                    {entry.code}
+                  </span>
+                </>
+              }
+            />
+            <SignHouseChart division={entry.division} />
+            <DivisionTable division={entry.division} />
+          </section>
+        ))}
+      </div>
     </div>
   );
 }
@@ -359,18 +524,21 @@ export function ChartSignHouseSwitcher() {
   const entry = DIVISIONS.find((item) => String(item.division) === division)!;
   return (
     <div>
-      <Switcher
-        label="Divisional chart"
-        panelId="charts-panel"
-        value={division}
-        onChange={setDivision}
-        options={DIVISIONS.map((item) => ({
-          value: String(item.division) as "1" | "9",
-          label: item.name,
-          hint: item.code,
-        }))}
-        info={BIRTH_CAPTIONS[entry.caption]}
-      />
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <Switcher
+          label="Divisional chart"
+          panelId="charts-panel"
+          value={division}
+          onChange={setDivision}
+          options={DIVISIONS.map((item) => ({
+            value: String(item.division) as "1" | "9",
+            label: item.name,
+            hint: item.code,
+          }))}
+          info={BIRTH_CAPTIONS[entry.caption]}
+        />
+        <ChartStyleSwitch />
+      </div>
       <div
         id="charts-panel"
         role="tabpanel"

@@ -29,6 +29,7 @@ import {
   listBirthProfiles,
   saveBirthProfile,
 } from "@/server/profile.functions";
+import { getChartStyle } from "@/lib/chart-style";
 import { createLatestRequest, type LatestRequestGate } from "./latest-request";
 import {
   firstInvalidField,
@@ -118,7 +119,7 @@ async function recordProfile(profile: BirthProfile): Promise<void> {
 async function downloadPdf(result: ChartResult): Promise<void> {
   const { buildChartPdf } = await import("@/lib/chart-pdf");
   const url = URL.createObjectURL(
-    await buildChartPdf(result),
+    await buildChartPdf(result, getChartStyle()),
   );
   const anchor = document.createElement("a");
   anchor.href = url;

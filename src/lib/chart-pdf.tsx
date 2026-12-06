@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Document, Fixed, Image, Page, Text, View } from "@formepdf/react";
+import { Document, Fixed, Image, Page, Svg, Text, View } from "@formepdf/react";
 import type { FontRegistration, Style } from "@formepdf/react";
 import type {
   ChartDashaPeriod,
@@ -7,7 +7,13 @@ import type {
   ChartResult,
 } from "@/lib/chart";
 import { formatSignifyingHouses } from "@/lib/chart-report";
-import { buildDivisionView, type DivisionCell } from "@/lib/chart-view";
+import {
+  buildDivisionView,
+  isNorthIndianKendra,
+  northIndianHouses,
+  type DivisionCell,
+} from "@/lib/chart-view";
+import type { ChartStyle } from "@/lib/chart-style";
 import {
   findCurrentPeriodIndex,
   formatDashaDate,
@@ -355,6 +361,90 @@ function SouthIndianChart({
   );
 }
 
+/* ---------------------------- North Indian ---------------------------- */
+
+/**
+ * A North Indian chart: houses fixed, house 1 in the top diamond, each house
+ * marked with its sign number. Lines are SVG; labels are positioned text.
+ */
+function NorthIndianChart({
+  result,
+  division,
+  title,
+  width,
+}: {
+  result: ChartResult;
+  division: ChartDivision;
+  title: string;
+  width: number;
+}) {
+  const view = buildDivisionView({ lagna: result.lagna, division });
+  const W = width;
+  const line = (x1: number, y1: number, x2: number, y2: number) =>
+    `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${C.ruleStrong}" stroke-width="0.6"/>`;
+  const content = [
+    `<rect x="0" y="0" width="${W}" height="${W}" fill="#ffffff" stroke="${C.ruleStrong}" stroke-width="0.7"/>`,
+    `<polygon points="${W / 2},0 ${W * 0.75},${W / 4} ${W / 2},${W / 2} ${W / 4},${W / 4}" fill="${C.brandWash}"/>`,
+    line(0, 0, W, W),
+    line(W, 0, 0, W),
+    line(W / 2, 0, W, W / 2),
+    line(W, W / 2, W / 2, W),
+    line(W / 2, W, 0, W / 2),
+    line(0, W / 2, W / 2, 0),
+  ].join("");
+  const LINE = 7.6;
+  return (
+    <View wrap={false} style={{ width: W, flexShrink: 0 }}>
+      <View style={{ width: W, height: W, position: "relative" }}>
+        <Svg width={W} height={W} viewBox={`0 0 ${W} ${W}`} content={content} />
+        {northIndianHouses(view).map(({ house, signNumber, cell, x, y }) => {
+          const boxWidth = W * (isNorthIndianKendra(house) ? 0.3 : 0.22);
+          const compact = cell.occupants.length > (isNorthIndianKendra(house) ? 4 : 3);
+          const rows = 1 + (compact ? 1 : cell.occupants.length);
+          return (
+            <View
+              key={house}
+              style={{
+                position: "absolute",
+                left: x * W - boxWidth / 2,
+                top: y * W - (rows * LINE) / 2,
+                width: boxWidth,
+                alignItems: "center",
+              }}
+            >
+              <Text style={{ fontFamily: MONO, fontSize: 5.5, color: house === 1 ? C.brand : C.faint }}>
+                {String(signNumber)}
+              </Text>
+              {compact ? (
+                <Text style={{ fontFamily: MONO, fontSize: 6, color: C.ink, textAlign: "center" }}>
+                  {cell.occupants
+                    .map((occupant) => `${occupant.short}${occupant.retrograde ? "r" : ""}`)
+                    .join(" ")}
+                </Text>
+              ) : (
+                cell.occupants.map((occupant) => (
+                  <Text
+                    key={`${occupant.body}-${occupant.degree}`}
+                    style={{ fontFamily: MONO, fontSize: 6, color: occupant.isLagna ? C.brand : C.ink }}
+                  >
+                    {`${occupant.short}${occupant.retrograde ? " r" : ""} ${occupant.degree}`}
+                  </Text>
+                ))
+              )}
+            </View>
+          );
+        })}
+      </View>
+      <Text style={{ fontFamily: SERIF, fontStyle: "italic", fontSize: 11, color: C.brand, marginTop: 6, textAlign: "center" }}>
+        {title}
+      </Text>
+      <Text style={{ fontFamily: MONO, fontSize: 6.5, color: C.faint, marginTop: 2, textAlign: "center" }}>
+        {`D${division.division} · Lagna ${view.lagnaSign} ${view.lagnaDegree}`}
+      </Text>
+    </View>
+  );
+}
+
 /* ------------------------------ the data ------------------------------ */
 
 const BODY_ORDER = ["Sun", "Moon", "Mars", "Mercury", "Jupiter", "Venus", "Saturn", "Rahu", "Ketu"];
@@ -508,10 +598,14 @@ function Footer({ name }: { name: string }) {
 export function ChartDocument({
   result,
   assets,
+  chartStyle = "south",
 }: {
   result: ChartResult;
   assets: PdfAssets;
+  /** South or North Indian drawing for the Rashi and Navamsha page. */
+  chartStyle?: ChartStyle;
 }) {
+  const BirthChart = chartStyle === "north" ? NorthIndianChart : SouthIndianChart;
   const { birth } = result;
   const name = birth.name.trim();
   const wordmark = assets.wordmark;
@@ -621,8 +715,8 @@ export function ChartDocument({
 
         <Section title="Rashi and Navamsha" keepTogether>
           <View style={{ flexDirection: "row", gap: 18 }}>
-            {d1 ? <SouthIndianChart result={result} division={d1} title="Rashi" width={chartWidth} /> : null}
-            {d9 ? <SouthIndianChart result={result} division={d9} title="Navamsha" width={chartWidth} /> : null}
+            {d1 ? <BirthChart result={result} division={d1} title="Rashi" width={chartWidth} /> : null}
+            {d9 ? <BirthChart result={result} division={d9} title="Navamsha" width={chartWidth} /> : null}
           </View>
         </Section>
 
@@ -830,12 +924,17 @@ export function ChartDocument({
 }
 
 /** Renders the chart into a PDF; fonts and the wordmark load with the first save. */
-export async function buildChartPdf(result: ChartResult): Promise<Blob> {
+export async function buildChartPdf(
+  result: ChartResult,
+  chartStyle: ChartStyle = "south",
+): Promise<Blob> {
   const [{ renderDocument }, { loadPdfAssets }] = await Promise.all([
     import("@formepdf/core"),
     import("@/lib/pdf-assets"),
   ]);
   const assets = await loadPdfAssets();
-  const bytes = await renderDocument(<ChartDocument result={result} assets={assets} />);
+  const bytes = await renderDocument(
+    <ChartDocument result={result} assets={assets} chartStyle={chartStyle} />,
+  );
   return new Blob([bytes as BlobPart], { type: "application/pdf" });
 }

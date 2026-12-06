@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { readFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { renderDocument } from "@formepdf/core";
 import { castChart, TEST_BIRTHS } from "@/server/test-charts";
 import { ChartDocument, type PdfAssets } from "./chart-pdf";
@@ -31,6 +31,17 @@ describe("ChartDocument", () => {
       for (const family of ["Allo", "LibreBaskerville", "JetBrainsMono"]) {
         expect(pdf).toContain(family);
       }
+    }
+  }, 60_000);
+
+  test("draws the birth charts North Indian when asked", async () => {
+    const result = await castChart(TEST_BIRTHS[0]);
+    const bytes = await renderDocument(
+      <ChartDocument result={result} assets={assets} chartStyle="north" />,
+    );
+    expect(new TextDecoder("latin1").decode(bytes).startsWith("%PDF-")).toBe(true);
+    if (process.env.CHART_PDF_OUT) {
+      writeFileSync(process.env.CHART_PDF_OUT, bytes);
     }
   }, 60_000);
 });
