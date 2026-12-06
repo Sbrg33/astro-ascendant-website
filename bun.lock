@@ -5,7 +5,7 @@
     "": {
       "name": "ascendant-fumadocs",
       "dependencies": {
-        "@astrologer/astro-core": "^1.0.1",
+        "@astrologer/astro-core": "file:./vendor/astrologer-astro-core-1.0.1.tgz",
         "@astrologer/react-chart": "^1.0.1",
         "@base-ui/react": "^1.9.0",
         "@fontsource-variable/jetbrains-mono": "^5.3.0",
@@ -16,7 +16,7 @@
         "@phosphor-icons/react": "^2.1.10",
         "@tanstack/react-router": "1.170.46",
         "@tanstack/react-start": "1.170.0",
-        "astro-ascendant": "7.1.0",
+        "astro-ascendant": "file:./vendor/astro-ascendant-7.1.0.tgz",
         "chrono-node": "^2.10.3",
         "class-variance-authority": "^0.7.1",
         "cn": "^0.5.2",
@@ -55,8 +55,15 @@
       },
     },
   },
+  "overrides": {
+    "@astrologer/astro-core": "file:./vendor/astrologer-astro-core-1.0.1.tgz",
+    "@swisseph/browser": "file:./vendor/swisseph-browser-1.6.0.tgz",
+    "@swisseph/core": "file:./vendor/swisseph-core-1.6.0.tgz",
+    "@swisseph/node": "file:./vendor/swisseph-node-1.6.0.tgz",
+    "astro-ascendant": "file:./vendor/astro-ascendant-7.1.0.tgz",
+  },
   "packages": {
-    "@astrologer/astro-core": ["@astrologer/astro-core@1.0.1", "", { "dependencies": { "@swisseph/core": "^1.1.0", "luxon": "^3.7.2" }, "peerDependencies": { "@swisseph/browser": "^1.1.0", "@swisseph/node": "^1.2.0" }, "optionalPeers": ["@swisseph/browser", "@swisseph/node"] }, "sha512-5MvcOfXd6+xfHLioVvKvrD5l4HGQWH/+MdBWF97WlfZNvSqn2nK91UFEzyIq0WjRwXV9q7IKCdXetLV7ZA/wKw=="],
+    "@astrologer/astro-core": ["@astrologer/astro-core@./vendor/astrologer-astro-core-1.0.1.tgz", { "dependencies": { "@swisseph/core": "^1.1.0", "luxon": "^3.7.2" }, "peerDependencies": { "@swisseph/browser": "^1.1.0", "@swisseph/node": "^1.2.0" }, "optionalPeers": ["@swisseph/browser", "@swisseph/node"] }, "sha512-5MvcOfXd6+xfHLioVvKvrD5l4HGQWH/+MdBWF97WlfZNvSqn2nK91UFEzyIq0WjRwXV9q7IKCdXetLV7ZA/wKw=="],
 
     "@astrologer/react-chart": ["@astrologer/react-chart@1.0.1", "", { "dependencies": { "@astrologer/astro-core": "^1.0.1", "@swisseph/browser": "^1.1.0", "clsx": "^2.1.1", "tailwind-merge": "^3.0.1" }, "peerDependencies": { "react": "^18.0.0 || ^19.0.0", "react-dom": "^18.0.0 || ^19.0.0" } }, "sha512-3x5l+5N/N41VYo0lwNfgK8h1X5GKb1bEUh456VkWUxt05Nt1W/AeWiX+OBELbIDXjXTK/eGTaCJPhPNDAwHeBw=="],
 
@@ -482,11 +489,11 @@
 
     "@standard-schema/spec": ["@standard-schema/spec@1.1.0", "", {}, "sha512-l2aFy5jALhniG5HgqrD6jXLi/rUWrKvqN/qJx6yoJsgKhblVd+iqqU4RCXavm/jPityDo5TCvKMnpjKnOriy0w=="],
 
-    "@swisseph/browser": ["@swisseph/browser@1.6.0", "", { "dependencies": { "@swisseph/core": "1.6.0" } }, "sha512-zXxstXV4zDKlUQiYXDYwfW1/NxpyaS6qvQ05VJuedlobNqjohfvBXYBt0d/sIZGYaKJ76PUDO1MzKHC6TQwDcg=="],
+    "@swisseph/browser": ["@swisseph/browser@./vendor/swisseph-browser-1.6.0.tgz", { "dependencies": { "@swisseph/core": "1.6.0" } }, "sha512-zXxstXV4zDKlUQiYXDYwfW1/NxpyaS6qvQ05VJuedlobNqjohfvBXYBt0d/sIZGYaKJ76PUDO1MzKHC6TQwDcg=="],
 
-    "@swisseph/core": ["@swisseph/core@1.6.0", "", {}, "sha512-e++fx2dpMwAR+ejKI8mdKpMRfuKXVDLs3hOeqAyO2kGM+gXOfNM4U7djt+noSTJfIxRswKsl0jJqU/pwJoawnQ=="],
+    "@swisseph/core": ["@swisseph/core@./vendor/swisseph-core-1.6.0.tgz", {}, "sha512-e++fx2dpMwAR+ejKI8mdKpMRfuKXVDLs3hOeqAyO2kGM+gXOfNM4U7djt+noSTJfIxRswKsl0jJqU/pwJoawnQ=="],
 
-    "@swisseph/node": ["@swisseph/node@1.6.0", "", { "dependencies": { "@swisseph/core": "1.6.0", "node-addon-api": "^7.1.0", "node-gyp-build": "^4.8.4" }, "hasInstallScript": true }, "sha512-ZtfyQoroZ74/3yj6k431Yzv4EJD0zMTsWWl1CgwQmEM8qfK64bHKH+Cz+TXPbsRTcztJZR3pPS4zIwSdDXUQLA=="],
+    "@swisseph/node": ["@swisseph/node@./vendor/swisseph-node-1.6.0.tgz", { "dependencies": { "@swisseph/core": "1.6.0", "node-addon-api": "^7.1.0", "node-gyp-build": "^4.8.4" }, "hasInstallScript": true }, "sha512-ZtfyQoroZ74/3yj6k431Yzv4EJD0zMTsWWl1CgwQmEM8qfK64bHKH+Cz+TXPbsRTcztJZR3pPS4zIwSdDXUQLA=="],
 
     "@tailwindcss/node": ["@tailwindcss/node@4.3.5", "", { "dependencies": { "@jridgewell/remapping": "^2.3.5", "enhanced-resolve": "^5.24.5", "jiti": "^2.7.0", "lightningcss": "1.33.0", "magic-string": "^1.1.0", "source-map-js": "^1.2.1", "tailwindcss": "4.3.5" } }, "sha512-yT53FzV4ke0cr/BguDxhWMpm5MJu1O2muzk+tKw6lKHjODAsYArBbWwFbJiaksfzFv1tpkO9QHGzmfs1hJT66g=="],
 
@@ -686,7 +693,7 @@
 
     "astring": ["astring@1.9.0", "", { "bin": { "astring": "bin/astring" } }, "sha512-LElXdjswlqjWrPpJFg1Fx4wpkOCxj1TDHlSV4PlaRxHGWko024xICaa97ZkMfs6DRKlCguiAI+rbXv5GWwXIkg=="],
 
-    "astro-ascendant": ["astro-ascendant@7.1.0", "", { "dependencies": { "@swisseph/node": "^1.6.0" }, "peerDependencies": { "effect": "^4.0.0" } }, "sha512-tsIyZ0/+lvpPqsRlKEq/WKO/1fMt+SexAfpWNUeDSicft+j7cj2Bvwiyk1wNcJnhZ0K9NgyqgUukkkmggCeJ5A=="],
+    "astro-ascendant": ["astro-ascendant@./vendor/astro-ascendant-7.1.0.tgz", { "dependencies": { "@swisseph/node": "^1.6.0" }, "peerDependencies": { "effect": "^4.0.0" }, "hasInstallScript": true }, "sha512-tsIyZ0/+lvpPqsRlKEq/WKO/1fMt+SexAfpWNUeDSicft+j7cj2Bvwiyk1wNcJnhZ0K9NgyqgUukkkmggCeJ5A=="],
 
     "atomically": ["atomically@1.7.0", "", {}, "sha512-Xcz9l0z7y9yQ9rdDaxlmaI4uJHf/T8g9hOEzJcsEqX2SjCj4J20uK7+ldkDHMbpJDK76wF7xEIgxc/vSlsfw5w=="],
 

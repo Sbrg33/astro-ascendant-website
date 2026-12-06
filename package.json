@@ -18,7 +18,7 @@
     "knip": "knip"
   },
   "dependencies": {
-    "@astrologer/astro-core": "^1.0.1",
+    "@astrologer/astro-core": "file:./vendor/astrologer-astro-core-1.0.1.tgz",
     "@astrologer/react-chart": "^1.0.1",
     "@base-ui/react": "^1.9.0",
     "@fontsource-variable/jetbrains-mono": "^5.3.0",
@@ -29,7 +29,7 @@
     "@phosphor-icons/react": "^2.1.10",
     "@tanstack/react-router": "1.170.46",
     "@tanstack/react-start": "1.170.0",
-    "astro-ascendant": "7.1.0",
+    "astro-ascendant": "file:./vendor/astro-ascendant-7.1.0.tgz",
     "chrono-node": "^2.10.3",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",
@@ -65,5 +65,12 @@
     "tailwindcss": "^4.3.5",
     "typescript": "^7.0.2",
     "vite": "^8.4.0"
+  },
+  "overrides": {
+    "astro-ascendant": "file:./vendor/astro-ascendant-7.1.0.tgz",
+    "@astrologer/astro-core": "file:./vendor/astrologer-astro-core-1.0.1.tgz",
+    "@swisseph/node": "file:./vendor/swisseph-node-1.6.0.tgz",
+    "@swisseph/core": "file:./vendor/swisseph-core-1.6.0.tgz",
+    "@swisseph/browser": "file:./vendor/swisseph-browser-1.6.0.tgz"
   }
 }
