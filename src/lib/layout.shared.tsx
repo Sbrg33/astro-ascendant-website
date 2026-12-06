@@ -1,5 +1,5 @@
 import type { BaseLayoutProps } from "fumadocs-ui/layouts/shared";
-import { gitConfig } from "./shared";
+import { forkRepoUrl } from "./shared";
 import { BrandWordmark } from "@/components/brand-wordmark";
 
 export function baseOptions(): BaseLayoutProps {
@@ -9,6 +9,6 @@ export function baseOptions(): BaseLayoutProps {
         <BrandWordmark className="h-8" />
       ),
     },
-    githubUrl: `https://github.com/${gitConfig.user}`,
+    githubUrl: forkRepoUrl,
   };
 }

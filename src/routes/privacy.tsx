@@ -5,15 +5,15 @@ import { saveBirthProfiles } from "@/lib/birth-profiles";
 import { deleteAllBirthProfiles } from "@/server/profile.functions";
 
 const DESCRIPTION =
-  "What Ascendant saves when you create a horoscope, why, who sees it, and how to delete it.";
+  "What VedaCore Charts saves when you create a horoscope, why, who sees it, and how to delete it.";
 
 export const Route = createFileRoute("/privacy")({
   component: PrivacyPage,
   head: () => ({
     meta: [
-      { title: "Ascendant - Privacy" },
+      { title: "VedaCore Charts - Privacy" },
       { name: "description", content: DESCRIPTION },
-      { property: "og:title", content: "Ascendant - Privacy" },
+      { property: "og:title", content: "VedaCore Charts - Privacy" },
       { property: "og:description", content: DESCRIPTION },
     ],
   }),
@@ -88,7 +88,7 @@ function PrivacyPage() {
         <header className="flex flex-col items-center gap-2 text-center">
           <Link
             to="/"
-            aria-label="Ascendant home"
+            aria-label="VedaCore Charts home"
             className="inline-block transition-opacity duration-150 ease-out hover:opacity-80 active:scale-[0.98]"
           >
             <BrandWordmark className="h-9 sm:h-11" />
@@ -97,7 +97,7 @@ function PrivacyPage() {
             Privacy Policy
           </h1>
           <p className="text-xs text-muted-foreground">
-            Last updated 24 November 2026
+            Last updated 6 December 2026
           </p>
         </header>
 
@@ -107,9 +107,10 @@ function PrivacyPage() {
             <Link to="/chart" className={linkClassName}>
               chart page
             </Link>
-            , we save the birth details you enter: the name, the date, time and
-            place of birth, and gender if you choose one. Looking at the sky
-            page saves nothing.
+            , the birth details you enter (the name, the date, time and place
+            of birth, and gender if you choose one) are saved in this
+            browser only. This site keeps no server-side copy. Looking at the
+            sky page saves nothing.
           </p>
         </Section>
 
@@ -139,12 +140,17 @@ function PrivacyPage() {
 
         <Section title="Delete your details">
           <p>
-            This removes every chart saved from this browser, straight away. If
-            you no longer have the browser you used, contact the author named
-            on the{" "}
-            <Link to="/about" className={linkClassName}>
-              About page
-            </Link>
+            This removes every chart saved from this browser, straight away.
+            Clearing the browser's site data does the same. Questions go to
+            the{" "}
+            <a
+              href="https://github.com/Sbrg33/astro-ascendant-website/issues"
+              target="_blank"
+              rel="noreferrer"
+              className={linkClassName}
+            >
+              project's GitHub issues
+            </a>
             .
           </p>
           <DeleteMyData />

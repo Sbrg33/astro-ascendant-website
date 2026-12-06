@@ -551,8 +551,8 @@ export function ChartDocument({
   return (
     <Document
       title={name === "" ? "Horoscope" : `${name}, horoscope`}
-      author="Ascendant"
-      creator={`Ascendant (astro-ascendant ${libraryVersion})`}
+      author="VedaCore Charts"
+      creator={`VedaCore Charts (astro-ascendant ${libraryVersion})`}
       lang="en"
       fonts={fontsFrom(assets)}
       style={{ fontFamily: SANS, color: C.ink }}
@@ -562,7 +562,7 @@ export function ChartDocument({
 
         {/* Cover */}
         <View wrap={false}>
-          <Image src={wordmark} width={120} height={120 / WORDMARK_RATIO} alt="Ascendant" />
+          <Image src={wordmark} width={120} height={120 / WORDMARK_RATIO} alt="VedaCore Charts" />
           <Text style={{ fontFamily: SANS, fontWeight: 600, fontSize: 28, color: C.ink, marginTop: 24 }}>
             {name === "" ? "Birth chart" : name}
           </Text>

@@ -64,7 +64,7 @@ export function ChartDetailsEditor({
       return;
     }
     const previous = document.title;
-    document.title = `Ascendant - ${TITLE}`;
+    document.title = `VedaCore Charts - ${TITLE}`;
     return () => {
       document.title = previous;
     };

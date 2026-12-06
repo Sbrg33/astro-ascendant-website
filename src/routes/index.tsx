@@ -20,7 +20,7 @@ export const Route = createFileRoute("/")({
   component: LandingPage,
   head: () => ({
     meta: [
-      { title: "Ascendant - Free Horoscope Calculator" },
+      { title: "VedaCore Charts - Free Horoscope Calculator" },
       {
         name: "description",
         content:
@@ -28,7 +28,7 @@ export const Route = createFileRoute("/")({
       },
       {
         property: "og:title",
-        content: "Ascendant - Free Horoscope Calculator",
+        content: "VedaCore Charts - Free Horoscope Calculator",
       },
       {
         property: "og:description",
@@ -159,7 +159,7 @@ function LandingPage() {
       </SiteFrame>
 
       <HeroBanner
-        label="Ascendant horoscope calculator"
+        label="VedaCore Charts horoscope calculator"
         title="Understand your horoscope."
         lead="Wondering what's ahead in your life? Your birth chart maps the years to come. See it for free."
       >
@@ -219,7 +219,7 @@ function LandingPage() {
 
         <SplitSection
           title="For developers"
-          subtitle="Ascendant is also an open-source, Effect-first TypeScript library for sidereal astrology."
+          subtitle="Built on Ascendant, an open-source, Effect-first TypeScript library for sidereal astrology."
           art={<StickerCollage stickers={DEVELOPER_STICKERS} className="aspect-[1.5] w-full" />}
         >
           <ul className="divide-border -my-6 divide-y sm:-my-7">

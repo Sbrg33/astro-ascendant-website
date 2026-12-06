@@ -17,20 +17,20 @@ export const Route = createFileRoute("/about")({
   component: AboutPage,
   head: () => ({
     meta: [
-      { title: "Ascendant - About" },
+      { title: "VedaCore Charts - About" },
       {
         name: "description",
         content:
-          "About Ascendant, the modern developer ecosystem for astrology by Laxman K R (@thaletto).",
+          "About VedaCore Charts, a fork of Ascendant by Laxman K R (@thaletto).",
       },
       {
         property: "og:title",
-        content: "Ascendant - About",
+        content: "VedaCore Charts - About",
       },
       {
         property: "og:description",
         content:
-          "About Ascendant, the modern developer ecosystem for astrology by Laxman K R (@thaletto).",
+          "About VedaCore Charts, a fork of Ascendant by Laxman K R (@thaletto).",
       },
     ],
   }),
@@ -59,19 +59,28 @@ function AboutPage() {
         <div className="flex flex-col items-center gap-2">
           <Link
             to="/"
-            aria-label="Ascendant home"
+            aria-label="VedaCore Charts home"
             className="inline-block transition-opacity duration-150 ease-out hover:opacity-80 active:scale-[0.98]"
           >
             <BrandWordmark className="h-9 sm:h-11" />
           </Link>
           <p className="text-xs text-muted-foreground sm:text-sm">
-            Modern Developer Ecosystem for Astrology
+            Vedic and KP horoscope calculator
           </p>
         </div>
 
         {/* 2. Author / Credits */}
         <p className="max-w-md text-xs leading-relaxed text-muted-foreground sm:text-sm">
-          Written by{" "}
+          A fork of{" "}
+          <a
+            href="https://github.com/astro-ascendant"
+            target="_blank"
+            rel="noreferrer"
+            className="font-medium text-foreground underline underline-offset-4 decoration-border transition-colors hover:decoration-foreground"
+          >
+            Ascendant
+          </a>{" "}
+          (AGPL-3.0), written by{" "}
           <a
             href="https://thaletto.vercel.app"
             target="_blank"
@@ -79,6 +88,15 @@ function AboutPage() {
             className="font-medium text-foreground underline underline-offset-4 decoration-border transition-colors hover:decoration-foreground"
           >
             Laxman K R (@thaletto)
+          </a>
+          . This fork's source:{" "}
+          <a
+            href="https://github.com/Sbrg33/astro-ascendant-website"
+            target="_blank"
+            rel="noreferrer"
+            className="font-medium text-foreground underline underline-offset-4 decoration-border transition-colors hover:decoration-foreground"
+          >
+            Sbrg33/astro-ascendant-website
           </a>
         </p>
 
@@ -270,11 +288,11 @@ function AboutPage() {
               NPM
             </a>
             <a
-              href="https://github.com/astro-ascendant"
+              href="https://github.com/Sbrg33/astro-ascendant-website"
               target="_blank"
               rel="noreferrer"
-              aria-label="Ascendant GitHub"
-              title="GitHub: astro-ascendant"
+              aria-label="VedaCore Charts source on GitHub"
+              title="GitHub: Sbrg33/astro-ascendant-website"
               className="opacity-70 transition-opacity hover:opacity-100"
             >
               <GithubLight aria-hidden="true" className="size-4.5 dark:hidden" />

@@ -8,7 +8,7 @@ import appCss from "@/styles/app.css?url";
 import { RootProvider } from "fumadocs-ui/provider/tanstack";
 import favicon from "../../assets/brand/favicon.svg";
 import alloLatin from "../../assets/fonts/allo/allo-latin.woff2?url";
-import { siteUrl } from "@/lib/shared";
+import { siteName, siteUrl } from "@/lib/shared";
 
 export const Route = createRootRoute({
   head: ({ matches }) => {
@@ -27,12 +27,12 @@ export const Route = createRootRoute({
           content: "width=device-width, initial-scale=1",
         },
         {
-          title: "Ascendant",
+          title: siteName,
         },
         {
           name: "description",
           content:
-            "Guided astrology workflows for AI agents, backed by local typed Python calculations and inspectable evidence.",
+            "Vedic and KP horoscope calculator built on the open-source Ascendant library (AGPL-3.0).",
         },
         {
           property: "og:type",
@@ -40,7 +40,7 @@ export const Route = createRootRoute({
         },
         {
           property: "og:site_name",
-          content: "Ascendant",
+          content: siteName,
         },
         {
           property: "og:url",
@@ -48,12 +48,12 @@ export const Route = createRootRoute({
         },
         {
           property: "og:title",
-          content: "Ascendant - AI Skills and SDK for Astrology",
+          content: `${siteName} - Vedic and KP horoscope calculator`,
         },
         {
           property: "og:description",
           content:
-            "Guided astrology workflows for AI agents, backed by local typed Python calculations and inspectable evidence.",
+            "Vedic and KP horoscope calculator built on the open-source Ascendant library (AGPL-3.0).",
         },
         {
           property: "og:image",
@@ -69,7 +69,7 @@ export const Route = createRootRoute({
         },
         {
           property: "og:image:alt",
-          content: "Ascendant: Modern Developer Ecosystem for Astrology",
+          content: `${siteName}: Vedic and KP horoscope calculator`,
         },
         {
           name: "twitter:card",

@@ -14,7 +14,7 @@ import { useSearchContext } from "fumadocs-ui/contexts/search";
 import { ThemeSwitch } from "fumadocs-ui/layouts/shared/slots/theme-switch";
 import { GithubDark } from "@/components/ui/svgs/githubDark";
 import { GithubLight } from "@/components/ui/svgs/githubLight";
-import { changelogUrl, gitConfig, libraryVersion } from "@/lib/shared";
+import { changelogUrl, forkRepoUrl, libraryVersion } from "@/lib/shared";
 import { cn } from "cn";
 import { BrandWordmark } from "@/components/brand-wordmark";
 import { HorizonCanvas } from "@/components/horizon-canvas";
@@ -53,7 +53,7 @@ const DOCS_LINKS = [
   { label: "API reference", page: "api-reference/chart" },
 ] as const;
 
-const githubUrl = `https://github.com/${gitConfig.user}`;
+const githubUrl = forkRepoUrl;
 
 /** A link in the menu that folds out under the bar on small screens. */
 const menuLinkClassName =
@@ -232,7 +232,7 @@ export function SiteHeader() {
         </nav>
         <a
           href="/"
-          aria-label="Ascendant home"
+          aria-label="VedaCore Charts home"
           className="inline-flex shrink-0 items-center"
         >
           <BrandWordmark className="h-8" />
@@ -246,7 +246,7 @@ export function SiteHeader() {
             href={githubUrl}
             target="_blank"
             rel="noreferrer"
-            aria-label="Ascendant on GitHub"
+            aria-label="VedaCore Charts source on GitHub"
             className={iconButtonClassName}
           >
             <GithubLight aria-hidden="true" className="size-[1.125rem] dark:hidden" />
@@ -482,7 +482,16 @@ export function SiteFooter() {
         </nav>
       </div>
       <p className="text-muted-foreground mt-12 text-xs sm:mt-16">
-        © 2026{" "}
+        VedaCore Charts is a fork of{" "}
+        <a
+          href="https://github.com/astro-ascendant"
+          target="_blank"
+          rel="noreferrer"
+          className="hover:text-foreground underline-offset-4 transition-colors duration-150 ease-out hover:underline"
+        >
+          Ascendant
+        </a>
+        {" "}(AGPL-3.0). Original work © 2026{" "}
         <a
           href="https://thaletto.vercel.app"
           target="_blank"

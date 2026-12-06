@@ -1,9 +1,17 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/brand/wordmark-white.svg" />
-    <img src="assets/brand/wordmark.svg" alt="Ascendant" width="360" />
+    <img src="assets/brand/wordmark.svg" alt="VedaCore Charts" width="360" />
   </picture>
 </p>
+
+> **VedaCore Charts** is a fork of the
+> [Ascendant website](https://github.com/astro-ascendant/website) by Laxman K R
+> (@thaletto), licensed under the GNU AGPL v3. This fork changes only the site's
+> name, artwork and privacy wording, and it stores no birth data on a server
+> (`DATABASE_URL` is unset). Calculations come unchanged from the
+> [`astro-ascendant`](https://www.npmjs.com/package/astro-ascendant) library.
+> "Ascendant" in the docs below refers to that upstream library.
 
 This site is the TypeScript documentation for Ascendant: a library for sidereal
 astrology on npm as `astro-ascendant`. You can calculate charts, dashas, yogas,

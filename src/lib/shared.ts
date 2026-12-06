@@ -11,11 +11,18 @@
 function resolveSiteUrl(): string {
   const configured = (import.meta.env.VITE_SITE_URL ?? "").trim();
   const origin =
-    configured === "" ? "https://astro-ascendant.vercel.app" : configured;
+    configured === "" ? "https://vedacore-charts.vercel.app" : configured;
   return origin.replace(/\/+$/, "");
 }
 
 export const siteUrl = resolveSiteUrl();
+
+/** This deployment's own name; "Ascendant" names the upstream library and the Lagna. */
+export const siteName = "VedaCore Charts";
+
+/** Public source of this fork (AGPL-3.0 section 13) and the upstream project it credits. */
+export const forkRepoUrl = "https://github.com/Sbrg33/astro-ascendant-website";
+export const upstreamUrl = "https://github.com/astro-ascendant";
 
 export const docsRoute = "/docs";
 
