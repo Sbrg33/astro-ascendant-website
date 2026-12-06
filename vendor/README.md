@@ -20,6 +20,12 @@ publishes no licence; it still comes from npm, pinned by `bun.lock`.
 copy in the tree, including transitive ones, resolves here. To change a version,
 replace the tarball, update both entries and run `bun install`.
 
+`@swisseph/node` is listed in `trustedDependencies` so bun runs its install
+script. Its prebuilt Linux binary needs glibc 2.38, which Vercel's build and
+function image lacks; the install script (`node-gyp-build`) then compiles the
+addon from the bundled C sources instead. Without it every chart fails on
+Vercel with `GLIBC_2.38 not found`.
+
 SHA-256:
 
 ```
